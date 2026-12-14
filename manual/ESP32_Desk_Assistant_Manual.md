@@ -69,7 +69,7 @@ If the device is already built and flashed:
 
 ### Tools
 
-Soldering iron with a fine tip, flux, side cutters, multimeter, double-sided foam tape, hot glue, and a USB port you can reach.
+Soldering iron with a fine tip, flux, side cutters, multimeter, thin double-sided foam tape (TTP223 only), and a USB port you can reach.
 
 ---
 
@@ -154,7 +154,7 @@ The default is an **active-low** module: pulling the I/O pin LOW sounds it. If y
 
 1. **Every VCC goes to 3V3, never 5V.** The ESP32-C3 is not 5 V tolerant. The OLED, MPU and touch module are 3.3 V parts.
 2. **All grounds are one bus.** The board has a single GND pad on the left row; bring every module ground back to it.
-3. **Keep the antenna clear.** Do not run wires or place metal over the zig-zag antenna at the end of the board away from USB-C. The case leaves that end open above the vents.
+3. **Keep the antenna clear.** Do not run wires or place metal over the zig-zag antenna at the end of the board away from USB-C. The case holds that end with two small plastic fingers and leaves the space above it open.
 4. **Twist SDA with GND and SCL with GND** if the wires are longer than about 10 cm. 400 kHz I²C is fast; long loose wires cause random display resets.
 5. **Check for solder bridges before powering.** The C3 SuperMini pads are close together. A 5V-to-3V3 bridge can kill the board.
 6. **Do not feed 5V into the 3V3 pad.** Power the board from USB-C, or from a proper 5V source into `5V`.
@@ -185,14 +185,14 @@ the `ESP32_Desk_Case_C3/out/` folder.
 | File | Part | Size | Print |
 |---|---|---|---|
 | `cover_print.stl` | Shell (cover) | 57.3 × 51.3 × 42.1 mm | **Upside-down**, top face on the bed, no supports |
-| `base.stl` | Bottom plate | 53.5 × 47.5 × 2.5 mm | Flat, countersinks facing up |
-| `buttons.stl` | Two plungers | 8.5 × 8.5 × 5.9 mm each | Flange on the bed, no supports |
+| `base.stl` | Bottom plate with snap-in cradles | 53.5 × 47.5 × 3.8 mm | Flat, countersinks facing up |
+| `buttons.stl` | Two captive plungers | 8.4 × 8.4 × 7.2 mm each | Flange on the bed, no supports |
 
-The inside envelope is 54 × 48 × 42 mm, with 1.6 mm walls and top. Print in
-PLA or PETG with a 0.4 mm nozzle and 0.2 mm layers, 3 perimeters, 4 top/bottom
-layers and 15–20 % gyroid infill.
+The inside envelope is 54 × 48 × 42 mm, with 1.6 mm walls, 1.6 mm top and a
+2.5 mm base plate. Print in PLA or PETG with a 0.4 mm nozzle and 0.2 mm layers,
+3 perimeters, 4 top/bottom layers and 15–20 % gyroid infill.
 
-The cover is designed to print upside-down so the top face, button tubes,
+The cover is designed to print upside-down so the top face, button towers,
 buzzer pocket and screw bosses all grow upward without supports. If your
 printer bridges poorly, add a small support **only** under the OLED window.
 
@@ -200,71 +200,79 @@ printer bridges poorly, add a small support **only** under the OLED window.
 
 - 4 × **M3 × 12 mm countersunk** (flat-head) self-tapping screws. The pilots
   are 2.5 mm diameter and 12 mm deep; longer screws bottom out.
-- 2 × **6 × 6 × 5 mm** tactile switches. A 6 × 6 × 7 switch also fits after
-  setting `SW_STEM_ABOVE = 3.5` in `esp32_desk_case_c3.py` and regenerating.
-- Thin double-sided tape or VHB for the TTP223.
-- Small foam pads to stop the OLED and MPU6050 rattling.
+- 2 × **6 × 6 × 5 mm** tactile switches, body 6.0–6.2 mm wide (press-fit socket,
+  no glue). A 6 × 6 × 7 switch also fits after setting `SW_STEM_ABOVE = 3.5` in
+  `esp32_desk_case_c3.py` and regenerating.
+- Thin double-sided tape or VHB for the TTP223 only.
+- Optional: a small foam pad behind the OLED to stop it rattling. The ESP32-C3
+  and MPU6050 need neither tape nor glue.
 
 ### Assembly order
 
-1. **Test-fit the OLED in the cover.** It slides in **from below** and stands in
-   the side rails; once the cover is on the base it rests on the base plate. The
-   4-pin header is at the bottom edge with the pins pointing back into the case.
-   Check the window before gluing anything.
-2. **Drop the ESP32-C3 into the base recess**, USB-C end against the right
-   wall. Plug in a cable and check that the opening lines up.
-3. **Fit the MPU6050 into its base recess** with the X arrow pointing to the
-   front of the case.
+1. **Test-fit the OLED in the cover.** It slides in **from below** and rests on
+   the base plate; the channel has 0.6 mm clearance per side and 0.8 mm behind
+   the PCB. The 4-pin header is at the bottom edge with the pins pointing back
+   into the case. Check that the whole lit area is visible through the window.
+2. **Drop the ESP32-C3 into its base cradle**, USB-C end against the right wall.
+   Press down gently: the two spring fingers on the antenna end cam outward and
+   snap over the board edge. Plug in a cable and check that the opening lines
+   up. To remove the board, lift one finger tip with a fingernail.
+3. **Press the MPU6050 into its cradle** on the left of the base, X arrow
+   pointing to the front of the case; its two short-edge fingers snap over it.
 4. **Solder short pigtails** to the OLED, MPU, touch module, buttons and
    buzzer. Feed them through before closing anything up.
-5. **Glue the TTP223 into the pocket under the lid**, pad side up against the
+5. **Stick the TTP223 into the pocket under the lid**, pad side up against the
    1.0 mm plastic, with VHB or thin double-sided tape. The engraved heart on
    the top marks the touch spot.
-6. **Press the two switches into their cages from inside the cover**, stem
-   pointing up toward the lid. The body butts against the 0.3 mm step. It is
-   only a locating fit, so add a dab of hot glue where the body meets the cage
-   wall (**Glue 1** in the button figure).
-7. **Drop each plunger in from the top**, flange up, shaft down through the
-   5.4 mm hole until it rests on the switch stem. The flange is larger than the
-   hole and the cage bore, so it sits on the outer face and is **not captive**.
-   Glue it (**Glue 2**): a small dab of hot glue (or gel CA on a toothpick,
-   never liquid CA) on the stem tip, then press the cap on and hold for 10 s.
-8. **Press each cap**: you should feel a clean click. Turn the case over and
-   shake; the caps must stay.
+6. **Drop each plunger into the cover from inside**: shaft first, up through the
+   6.4 mm hole in the lid, until the Ø8.4 flange sits in the Ø8.8 guide bore.
+   The flange is wider than the hole, so the cap is captive. Do this **before**
+   fitting the switch.
+7. **Press a switch into each socket from inside the cover**, stem pointing up
+   through the Ø5.2 shoulder ring. Push until the body stops on the ring; the
+   four 0.2 mm crush ribs hold it. No glue. The stem rests on the back of the
+   flange and its spring returns the cap after every press.
+8. **Press each cap**: you should feel a clean click and the cap should spring
+   back to 2.8 mm above the lid.
 9. **Slide the buzzer module into its pocket from below**, can facing the
    9 × 3 grille in the lid.
-10. **Stick the OLED and MPU6050 down** with a little foam tape.
-11. **Fit the cover onto the base** and drive the four M3 × 12 screws from
+10. **Fit the cover onto the base** and drive the four M3 × 12 screws from
     below.
-12. **Flash the firmware** (see Software setup), then close the case.
+11. **Flash the firmware** (see Software setup), then close the case.
 
-### Button glue
+### Glue-free button stack
 
-![Button stack in the lid: the two glue points](assets/button_assembly.png)
+![Button stack in the lid: captive flange, shoulder ring and press-fit socket](assets/button_assembly.png)
 
-The button stack is held by two small dabs:
+Nothing on the button is glued:
 
-- **Glue 1:** switch body to the cage wall. This stops the switch from being pushed backwards.
-- **Glue 2:** stem tip to the plunger shaft end. This couples the cap to the switch without rattling.
-
-Use a toothpick. Keep glue out of the switch's moving parts. Press the cap gently a few times while the glue cures to make sure it clicks and does not stay stuck.
+- **Flange:** the Ø8.4 flange sits in the Ø8.8 bore under the lid. It cannot
+  fall out through the Ø6.4 lid hole, and the Ø6.0 shaft is what you press.
+- **Shoulder ring:** the 0.8 mm ring with its Ø5.2 stem hole stops the switch
+  body and lets the 3.5 mm stem through.
+- **Press-fit socket:** the 6.2 mm square socket has four 0.2 mm crush ribs that
+  grip any 6.0–6.2 mm switch body.
+- **Return spring:** the switch's own spring pushes the stem up against the
+  flange and returns the cap after each click.
 
 ### Inside layout
 
-![Dimensioned top view of the case: OLED at the front, buttons left and right of it, MPU and touch module in the middle, buzzer at the back, ESP32-C3 on the right with USB-C through the wall](assets/case_plan.png)
+![Dimensioned top view of the case: OLED at the front, buttons left and right of it, MPU on the left of the base, touch module in the middle, buzzer at the back, ESP32-C3 on the right with USB-C through the wall](assets/case_plan.png)
 
 - **OLED** sits against the front wall behind the visor window, glass facing out.
 - **Buttons** are at the front of the top, left and right of the OLED: left = B2 (back), right = B1 (forward).
-- **MPU6050** lies in the base recess just behind the OLED, X arrow to the front.
-- **TTP223** is taped under the heart in the lid, above the MPU.
-- **ESP32-C3** sits in the base recess on the right; the USB-C socket exits the right wall.
+- **MPU6050** snaps into the cradle on the left side of the base, X arrow to the front.
+- **TTP223** is taped under the heart in the lid.
+- **ESP32-C3** snaps into the cradle on the right; the USB-C socket exits the right wall through the 11.0 × 7.0 mm opening.
 - **Buzzer** hangs from the lid at the back, under the grille.
+- **Cooling vents** are in the front-centre of the base, between the button towers.
 
 ### Fitting notes
 
 - The TTP223 works through the 1.0 mm lid. More than about 3 mm of plastic makes it sluggish; less can let the top flex and crack.
 - The OLED is held by side rails, back lips and top stops. It is not screwed in.
-- The USB-C opening is 12.5 × 9 mm, with a relief pocket on the inside face so the plug shoulder clears the wall. Do not pull the board back with the cable.
+- The OLED window is derived from the lit area (bottom of the lit rectangle 10 mm above the PCB bottom), so the bottom row of text is no longer hidden. The channel has 0.6 mm clearance per side.
+- The USB-C opening is a closed 11.0 × 7.0 mm rounded slot centred on the connector shell, with a 0.8 mm relief pocket on the inside face so the plug shoulder clears the wall. Do not pull the board back with the cable.
 - Do not cover the buzzer grille with tape; it becomes very quiet.
 - Support the OLED PCB at the corners, never press on the glass.
 
@@ -395,7 +403,7 @@ If no saved network answers, the device opens the **CuteDeskAssistant** hotspot 
 
 On the game page the button belongs to the game: a tap flaps, and a 1.5 s hold exits. You cannot page through while playing.
 
-Every B1 click beeps on release and the page changes there and then — there is no waiting for the double-tap window to close. If a second press follows within 0.6 s, the firmware treats it as "back": it snaps to the page before the one you started from, without a second wipe. The window is deliberately long, because a stiff case button or a glued plunger often needs 300–400 ms between clicks.
+Every B1 click beeps on release and the page changes there and then — there is no waiting for the double-tap window to close. If a second press follows within 0.6 s, the firmware treats it as "back": it snaps to the page before the one you started from, without a second wipe. The window is deliberately long, because a stiff case button or a sticky plunger often needs 300-400 ms between clicks.
 
 #### Response timings
 
@@ -419,7 +427,7 @@ A tap acts the moment you release, so the beep and the page arrive together. The
 
 ### B2 — back button (GPIO20, optional)
 
-B2 is an open circuit on some sealed units, and a glued plunger can hold it shut. If the pin never goes high in the first 3 s after boot, the firmware treats B2 as absent: every page and the settings menu still work from B1 alone, and a B1 hold is never mistaken for the B1 + B2 chord. If it is fitted:
+B2 is an open circuit on some sealed units, and a sticking or over-tight plunger can hold it shut. If the pin never goes high in the first 3 s after boot, the firmware treats B2 as absent: every page and the settings menu still work from B1 alone, and a B1 hold is never mistaken for the B1 + B2 chord. If it is fitted:
 
 | Gesture | What it does |
 |---|---|
