@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bodyTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF8A3D"/>
+      <stop offset="1" stop-color="#F26B21"/>
+    </linearGradient>
+    <linearGradient id="bodySide" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D9550F"/>
+      <stop offset="1" stop-color="#B8450A"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#444"/>
+    </marker>
+    <style>
+      .dim { stroke:#444; stroke-width:1.2; fill:none; marker-start:url(#arrow); marker-end:url(#arrow); }
+      .lbl { font-size:13px; fill:#333; }
+      .ttl { font-size:15px; font-weight:600; fill:#222; }
+      .small { font-size:11px; fill:#666; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="820" fill="#f7f8fa"/>
+  <text x="40" y="46" font-size="26" font-weight="700" fill="#1c1c1c">PLT-001 — BLE Pallet Tracking Tag</text>
+  <text x="40" y="70" font-size="14" fill="#666">Industrial IP67 concept · ESP32-C3/C6 · 103450 Li-ion 1800 mAh · target BOM &lt; $10 @ 1k</text>
+
+  <!-- FRONT VIEW -->
+  <text x="70" y="120" class="ttl">Front view (top shell)</text>
+  <rect x="70" y="150" width="300" height="184" rx="18" fill="url(#bodyTop)" stroke="#9c3a06" stroke-width="2"/>
+  <!-- antenna nub -->
+  <rect x="200" y="140" width="40" height="16" rx="5" fill="#5a5a5a" stroke="#333"/>
+  <!-- mounting holes -->
+  <g fill="#f7f8fa" stroke="#9c3a06" stroke-width="2">
+    <circle cx="104" cy="184" r="9"/><circle cx="336" cy="184" r="9"/>
+    <circle cx="104" cy="300" r="9"/><circle cx="336" cy="300" r="9"/>
+  </g>
+  <!-- QR label -->
+  <rect x="150" y="200" width="100" height="72" rx="4" fill="#fff" stroke="#ccc"/>
+  <g fill="#222">
+    <rect x="158" y="208" width="14" height="14"/><rect x="180" y="208" width="10" height="10"/>
+    <rect x="200" y="208" width="14" height="14"/><rect x="228" y="208" width="14" height="14"/>
+    <rect x="158" y="230" width="10" height="10"/><rect x="176" y="228" width="14" height="14"/>
+    <rect x="198" y="230" width="8" height="8"/><rect x="214" y="228" width="12" height="12"/>
+    <rect x="232" y="232" width="10" height="10"/><rect x="158" y="250" width="14" height="14"/>
+    <rect x="180" y="248" width="10" height="10"/><rect x="200" y="250" width="14" height="14"/>
+    <rect x="224" y="248" width="14" height="14"/>
+  </g>
+  <text x="200" y="292" text-anchor="middle" font-size="11" fill="#fff" font-weight="600">PLT-001</text>
+  <!-- LED -->
+  <circle cx="112" cy="288" r="5" fill="#39d353" stroke="#1d7a2c"/>
+  <!-- dimensions -->
+  <line x1="70" y1="356" x2="370" y2="356" class="dim"/>
+  <text x="220" y="375" text-anchor="middle" class="lbl">75 mm</text>
+  <line x1="392" y1="150" x2="392" y2="334" class="dim"/>
+  <text x="410" y="246" class="lbl">46 mm</text>
+
+  <!-- SIDE VIEW -->
+  <text x="470" y="120" class="ttl">Side view (gasket + charging)</text>
+  <rect x="470" y="170" width="300" height="80" rx="12" fill="url(#bodySide)" stroke="#7a2e06" stroke-width="2"/>
+  <line x1="474" y1="210" x2="766" y2="210" stroke="#ffd9bf" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="782" y="214" class="small">silicone gasket</text>
+  <!-- pogo pads -->
+  <circle cx="590" cy="252" r="6" fill="#e8b84b" stroke="#8a6a10"/>
+  <circle cx="630" cy="252" r="6" fill="#e8b84b" stroke="#8a6a10"/>
+  <text x="610" y="282" text-anchor="middle" class="small">sealed magnetic pogo (charge)</text>
+  <!-- dims -->
+  <line x1="470" y1="300" x2="770" y2="300" class="dim"/>
+  <text x="620" y="319" text-anchor="middle" class="lbl">75 mm</text>
+  <line x1="792" y1="170" x2="792" y2="250" class="dim"/>
+  <text x="806" y="214" class="lbl">20 mm</text>
+
+  <!-- ISO VIEW -->
+  <text x="900" y="120" class="ttl">Isometric</text>
+  <g>
+    <!-- top -->
+    <polygon points="900,180 1080,210 1000,262 820,232" fill="#ffa15c" stroke="#9c3a06" stroke-width="1.5"/>
+    <!-- front -->
+    <polygon points="820,232 1000,262 1000,352 820,322" fill="url(#bodyTop)" stroke="#9c3a06" stroke-width="1.5"/>
+    <!-- right -->
+    <polygon points="1000,262 1080,210 1080,300 1000,352" fill="url(#bodySide)" stroke="#7a2e06" stroke-width="1.5"/>
+    <!-- label on front -->
+    <polygon points="880,268 960,281 960,320 880,307" fill="#fff" opacity="0.92" stroke="#ccc"/>
+    <text x="920" y="302" text-anchor="middle" font-size="10" fill="#222" font-weight="600">PLT-001</text>
+    <!-- led -->
+    <circle cx="1000" cy="335" r="4" fill="#39d353"/>
+    <!-- antenna nub on top -->
+    <polygon points="930,190 960,195 960,205 930,200" fill="#5a5a5a"/>
+  </g>
+
+  <!-- PALLET INSET -->
+  <text x="70" y="470" class="ttl">Mounting — pallet corner</text>
+  <g>
+    <!-- wood pallet corner slats -->
+    <rect x="80" y="500" width="360" height="34" rx="3" fill="#c98b4b" stroke="#8a5a26"/>
+    <rect x="80" y="544" width="360" height="34" rx="3" fill="#c98b4b" stroke="#8a5a26"/>
+    <rect x="80" y="500" width="34" height="170" rx="3" fill="#b97a3d" stroke="#8a5a26"/>
+    <rect x="124" y="588" width="316" height="34" rx="3" fill="#c98b4b" stroke="#8a5a26"/>
+    <rect x="124" y="632" width="316" height="34" rx="3" fill="#c98b4b" stroke="#8a5a26"/>
+    <!-- block spacer -->
+    <rect x="150" y="560" width="40" height="40" fill="#8a5a26" opacity="0.6"/>
+    <!-- tag mounted -->
+    <rect x="196" y="548" width="120" height="74" rx="10" fill="url(#bodyTop)" stroke="#9c3a06" stroke-width="2"/>
+    <circle cx="216" cy="568" r="5" fill="#f7f8fa" stroke="#9c3a06"/>
+    <circle cx="296" cy="568" r="5" fill="#f7f8fa" stroke="#9c3a06"/>
+    <rect x="236" y="566" width="40" height="26" rx="2" fill="#fff"/>
+    <text x="256" y="620" text-anchor="middle" font-size="9" fill="#fff">PLT-001</text>
+    <!-- standoff note -->
+    <line x1="316" y1="560" x2="400" y2="530" stroke="#444" stroke-width="1" marker-end="url(#arrow)"/>
+    <text x="404" y="530" class="small">10 mm antenna standoff</text>
+  </g>
+
+  <!-- SPECS -->
+  <text x="520" y="470" class="ttl">Key specs</text>
+  <g class="lbl">
+    <text x="520" y="500">• Enclosure: PC/ABS, UV-stabilized, 2.0 mm wall</text>
+    <text x="520" y="524">• Sealing: silicone O-ring, IP67 (1 m / 30 min)</text>
+    <text x="520" y="548">• Closure: 2× M3 stainless into brass inserts</text>
+    <text x="520" y="572">• Mount: 2× recessed M4 holes + zip-tie slot</text>
+    <text x="520" y="596">• Radio: ESP32-C3-MINI-1U + 2.4 GHz FPC</text>
+    <text x="520" y="620">• Power: 103450 Li-ion 1800 mAh, protected</text>
+    <text x="520" y="644">• Life: ~2.5–3 yr (10 s adv) / 3–4 yr w/ accel</text>
+    <text x="520" y="668">• Temp: −20…+60 °C (LiFePO4 option for −30 °C)</text>
+    <text x="520" y="692">• Cert: UN38.3, IEC62133, FCC/CE, IP67</text>
+  </g>
+
+  <text x="40" y="790" class="small">Concept only — dimensions indicative; finalize with enclosure vendor and RF/EMC test.</text>
+</svg>
