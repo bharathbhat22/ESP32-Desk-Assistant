@@ -818,8 +818,8 @@ hold 10 s → forget Wi-Fi
 | Symptom | Check |
 |---|---|
 | B1 does nothing | GPIO21 (pad `TX`) to GND, other leg to the pad; internal pull-up. With CDC off, GPIO20/21 belong to UART — enable **USB CDC On Boot**. |
-| B2 seems dead | It is an open circuit on some units. Use the B1 double/triple/hold fallbacks. If it is glued shut, the firmware ignores it after 3 s at boot, so it cannot turn a long B1 press into "settings". |
-| Button glued / very hard to press | A plunger that is glued to the cap often pre-loads the switch. Trim the cap or open the case hole slightly so the switch clicks freely; a 160 gf 6×6 switch or a panel-mount button is much lighter. The tap window is 0.6 s, so a slow double-tap still works, and the web studio's **Device** card changes pages with one click. |
+| B2 seems dead | It is an open circuit on some units. Use the B1 double/triple/hold fallbacks. If it is stuck shut (plunger pinched or switch pre-loaded), the firmware ignores it after 3 s at boot, so it cannot turn a long B1 press into "settings". |
+| Button hard to press / stuck down | With the glue-free stack this usually means the plunger flange is pinched in the Ø8.8 guide bore or the switch is not seated fully on the shoulder ring. Open the cover, lift the plunger out, trim any stringing from the bore and lid hole, and press the switch in until the body stops on the ring. A 160 gf 6×6 switch is noticeably lighter. The tap window is 0.6 s, so a slow double-tap still works, and the web studio's **Device** card changes pages with one click. |
 | Touch always on | TTP223 A/B pads may be bridged; leave them unsoldered. Check that `I/O` is on GPIO10, not 3V3. |
 | Touch never works | TTP223 needs 3V3 and a common ground; output is active HIGH. If using a bare pad, set `TOUCH_IS_CAPACITIVE_PAD` to `1`. |
 | Button stuck at boot | The firmware detects a pin held LOW for 12 s and leaves setup mode. Check for a solder bridge or a shorted switch. |
@@ -973,19 +973,9 @@ Auto rotation is `updateAutoExpression()`: it advances one face every `expressio
 
 Do not connect a Li-ion cell directly to 3V3. Use a proper charger/boost path and test it before closing the case. The reference **ESP32_Desk_Case_C3** enclosure is USB-C only and has no cell pocket, so a battery build needs a different case.
 
-### Rebuild the manual pictures
+### Manual pictures
 
-The diagrams and screen mockups in this folder were generated from the firmware geometry and the case model:
-
-```powershell
-python manual_assets.py
-```
-
-It reads the real Adafruit GFX 5×7 font, redraws every page at 128×64, builds the screen tour and the face demo GIF, copies the wiring/pinout cards, and renders the assembled case from the `ESP32_Desk_Case_C3` CadQuery model. The case renderer needs `cadquery`; if it is missing, the existing `case_iso.png` is kept. You can also run it alone:
-
-```powershell
-python case_iso.py
-```
+Every diagram and screen mockup used above is pre-rendered and stored in the `assets/` folder next to this manual, so nothing extra needs to be installed to read or print it.
 
 ---
 
