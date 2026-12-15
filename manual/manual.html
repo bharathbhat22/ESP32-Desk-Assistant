@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cute Desk Assistant - manual v4.9</title>
+<style>
+:root {
+  --ink: #1d2430;
+  --muted: #5b6675;
+  --line: #d9e0e8;
+  --accent: #2f6fd0;
+  --accent-soft: #eef4fd;
+  --note: #fff8e8;
+  --note-line: #e2c08f;
+  --code: #f4f6f9;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0 auto;
+  padding: 40px 24px 96px;
+  max-width: 880px;
+  background: #fff;
+  color: var(--ink);
+  font: 16px/1.62 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+}
+h1, h2, h3, h4 {
+  line-height: 1.25;
+  margin: 2.1em 0 0.55em;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+h1 {
+  margin-top: 0;
+  font-size: 2.15em;
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: 1.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--line);
+}
+h3 { font-size: 1.17em; color: #25303d; }
+h4 { font-size: 1em; color: var(--muted); }
+p, ul, ol, table, blockquote, pre { margin: 0 0 1.05em; }
+ul, ol { padding-left: 1.5em; }
+li { margin: 0.22em 0; }
+li > ul, li > ol { margin: 0.25em 0 0.4em; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { font-weight: 650; }
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2.6em 0;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.4em auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+p > img { margin-bottom: 0.45em; }
+em { color: var(--muted); }
+code {
+  font: 0.875em/1.5 ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo,
+        Consolas, monospace;
+  background: var(--code);
+  border: 1px solid #e3e8ef;
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  white-space: nowrap;
+}
+pre {
+  overflow-x: auto;
+  padding: 14px 16px;
+  background: var(--code);
+  border: 1px solid #e3e8ef;
+  border-radius: 8px;
+}
+pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  white-space: pre;
+  font-size: 0.86em;
+}
+blockquote {
+  margin: 1.4em 0;
+  padding: 0.85em 1.1em;
+  background: var(--note);
+  border: 1px solid var(--note-line);
+  border-left-width: 4px;
+  border-radius: 6px;
+  color: #4a3a1c;
+}
+blockquote p:last-child { margin-bottom: 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94em;
+}
+th, td {
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  vertical-align: top;
+}
+th { background: var(--accent-soft); font-weight: 650; }
+tbody tr:nth-child(even) td { background: #fbfcfe; }
+@media print {
+  body { padding: 0; max-width: none; font-size: 11.5pt; }
+  h2 { page-break-after: avoid; }
+  img, table, blockquote, pre { page-break-inside: avoid; }
+  a { color: var(--ink); }
+}
+@media (max-width: 620px) {
+  body { padding: 24px 16px 64px; font-size: 15.5px; }
+  table { font-size: 0.88em; }
+  th, td { padding: 6px 7px; }
+}
+</style>
+</head>
+<body>
+<h1 id="cute-desk-assistant">Cute Desk Assistant</h1>
+<h3 id="build-wiring-and-user-manual-v49">Build, wiring and user manual - v4.9</h3>
+<p><img alt="The 128×64 face, running on the device" src="assets/face_demo.gif" /></p>
+<p>A tiny desk companion built from an <strong>ESP32-C3 CORE</strong> board (21 × 51 mm, micro-USB), a <strong>128×64 OLED</strong>, an <strong>MPU6050/6500</strong> motion sensor, a <strong>touch pad</strong>, <strong>two buttons</strong> and a <strong>buzzer</strong>. It shows a pair of expressive eyes that follow tilt, blink, sleep and react to being petted — and it also works as a clock, alarm, calendar, stopwatch, timer, Pomodoro focus timer, weather display, mini drawing canvas and a one-button game.</p>
+<p>Everything is configured from the device or from the web studio on your phone/PC. No app, no cloud account, no Wi-Fi manager: the firmware talks to Open-Meteo for weather and to an NTP server for time.</p>
+<hr />
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#what-you-need">What you need</a></li>
+<li><a href="#wiring">Wiring</a></li>
+<li><a href="#assembly">Assembly</a></li>
+<li><a href="#software-setup">Software setup</a></li>
+<li><a href="#first-boot">First boot</a></li>
+<li><a href="#controls-and-gestures">Controls and gestures</a></li>
+<li><a href="#the-fourteen-pages">The fourteen pages</a></li>
+<li><a href="#settings-menu">Settings menu</a></li>
+<li><a href="#web-studio">Web studio</a></li>
+<li><a href="#wi-fi-setup">Wi-Fi setup</a></li>
+<li><a href="#things-to-try-demonstration">Things to try (demonstration)</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+<li><a href="#serial-commands-and-api">Serial commands and API</a></li>
+<li><a href="#specifications">Specifications</a></li>
+<li><a href="#customising">Customising</a></li>
+</ol>
+<hr />
+<h2 id="quick-start">Quick start</h2>
+<p>If the device is already built and flashed:</p>
+<ol>
+<li>Plug in the USB cable. The screen shows <strong>CUTE DESK / ASSISTANT</strong>, then <strong>Calibrating / Keep still...</strong> Put it flat and do not move it for a few seconds.</li>
+<li>Wait for <strong>Ready!</strong> and the eyes.</li>
+<li>Tap <strong>B1</strong> (the right-hand button, <strong>GPIO21</strong>, header pin 8) to move to the next page.</li>
+<li>Double-tap <strong>B1</strong> to go back one page. Triple-tap <strong>B1</strong> for settings.</li>
+<li>Hold <strong>B1 for 3 seconds</strong> to start the Wi-Fi setup hotspot. Join <strong>CuteDeskAssistant</strong> with the password shown on the OLED, then open <strong>http://192.168.4.1</strong>.</li>
+<li>Once joined to your network, open the IP shown on the <strong>WI-FI</strong> page (for example <code>http://192.168.0.2</code>). The full web studio is there.</li>
+</ol>
+<blockquote>
+<p><strong>Two-button build:</strong> both buttons are fitted and working, including the second button (B2, <strong>GPIO20</strong>, header pin 9). On this unit both are the taller-stem 6×6 tactile type with the case plungers glued straight to the stems — electrically they are the same momentary switches to GND as before. B1's double/triple-tap shortcuts are kept as a redundant alternative, so every page and the settings menu are still reachable with B1 alone.</p>
+</blockquote>
+<hr />
+<h2 id="what-you-need">What you need</h2>
+<h3 id="required">Required</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ESP32-C3 CORE, contracted version</strong></td>
+<td>21 × 51 mm, micro-USB, 4 MB flash, native USB (no serial chip). Firmware is built for <code>esp32:esp32:esp32c3</code>.</td>
+</tr>
+<tr>
+<td><strong>SSD1306 OLED, 128×64, I²C</strong></td>
+<td>0.96" module, address <code>0x3C</code>. Some batches use <code>0x3D</code>; see troubleshooting.</td>
+</tr>
+<tr>
+<td><strong>MPU6050 or MPU6500</strong></td>
+<td>GY-521 breakout is the common one. Address <code>0x68</code> when <code>AD0</code> is tied to GND.</td>
+</tr>
+<tr>
+<td><strong>TTP223 touch module</strong></td>
+<td>Digital output, active HIGH. A bare capacitive pad can be used instead with a compile switch.</td>
+</tr>
+<tr>
+<td><strong>2 × momentary push buttons</strong></td>
+<td>6×6 mm tactile switches. The case sockets take 6×6×5 as designed; this unit uses the taller-stem type with the plungers glued directly to the stems (same wiring). Both are wired.</td>
+</tr>
+<tr>
+<td><strong>Active buzzer module</strong></td>
+<td>3.3 V, active-low trigger (the common 8550 PNP module).</td>
+</tr>
+<tr>
+<td><strong>Micro-USB cable and 5 V supply</strong></td>
+<td>A data cable is needed for the first flash.</td>
+</tr>
+<tr>
+<td><strong>Wire, solder, heat-shrink</strong></td>
+<td>30 AWG silicone wire is comfortable for the module pads.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="optional">Optional</h3>
+<ul>
+<li>The reference enclosure: the <strong>ESP32_Desk_Case_C3</strong>, 57.3 × 51.3 × 42.1 mm outside (54 × 48 × 42 mm inside), USB power only, with a 9 × 4 mm micro-USB opening. STLs are in the <code>ESP32_Desk_Case_C3/out/</code> folder.</li>
+<li>A Li-ion cell + TP4056 charger + MT3608 boost module <strong>only if you design a different enclosure</strong>. The reference case has no room for a cell, and the battery gauge is compiled out by default (<code>// #define ENABLE_BATTERY 1</code>).</li>
+<li>A 4-pin I²C header or JST connectors if you want to unplug the display/IMU.</li>
+</ul>
+<h3 id="tools">Tools</h3>
+<p>Soldering iron with a fine tip, flux, side cutters, multimeter, thin double-sided foam tape (TTP223 only), and a USB port you can reach.</p>
+<hr />
+<h2 id="wiring">Wiring</h2>
+<p><img alt="Wiring card: every module pin and the board header pin it goes to" src="assets/wiring.png" /></p>
+<p><img alt="ESP32-C3 CORE header, 21 × 51 mm: the pins used by this build" src="assets/pinout.png" /></p>
+<h3 id="pin-map">Pin map</h3>
+<p>The CORE board has two 16-pin rows, numbered 1–16 (left) and 17–32 (right) in the diagram, which is drawn with the micro-USB at the bottom and the antenna at the top.</p>
+<blockquote>
+<p><strong>Trust the silk names over the pin numbers.</strong> The numbers follow the vendor's pinout table for this board, but silk print varies between batches (some say <code>GPIO21</code>, some <code>UART0_TX</code>). Before you solder, find the label printed next to the pad; the GPIO column below is what the firmware actually uses.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>GPIO</th>
+<th>Header pin</th>
+<th>Silk / row</th>
+<th>Goes to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I²C SDA</td>
+<td>GPIO4</td>
+<td>28</td>
+<td><code>GPIO04</code>, right row</td>
+<td>OLED <code>SDA</code>, MPU <code>SDA</code></td>
+</tr>
+<tr>
+<td>I²C SCL</td>
+<td>GPIO5</td>
+<td>27</td>
+<td><code>GPIO05</code>, right row</td>
+<td>OLED <code>SCL</code>, MPU <code>SCL</code></td>
+</tr>
+<tr>
+<td>Touch input</td>
+<td>GPIO10</td>
+<td>21</td>
+<td><code>GPIO10</code>, right row</td>
+<td>TTP223 <code>I/O</code></td>
+</tr>
+<tr>
+<td>B1 — forward/action</td>
+<td>GPIO21</td>
+<td>8</td>
+<td><code>UART0_TX</code>, left row</td>
+<td>One leg of B1; other leg to GND</td>
+</tr>
+<tr>
+<td>B2 — back</td>
+<td>GPIO20</td>
+<td>9</td>
+<td><code>UART0_RX</code>, left row</td>
+<td>One leg of B2; other leg to GND</td>
+</tr>
+<tr>
+<td>Buzzer</td>
+<td>GPIO3</td>
+<td>20</td>
+<td><code>GPIO03</code>, right row</td>
+<td>Buzzer module <code>I/O</code></td>
+</tr>
+<tr>
+<td>3.3 V</td>
+<td>3V3</td>
+<td>13, 18, 26</td>
+<td><code>3.3V</code></td>
+<td>All module <code>VCC</code></td>
+</tr>
+<tr>
+<td>Ground</td>
+<td>GND</td>
+<td>1, 7, 14, 17, 25, 32</td>
+<td><code>GND</code></td>
+<td>All module <code>GND</code></td>
+</tr>
+<tr>
+<td>5 V</td>
+<td>5V</td>
+<td>16, 31</td>
+<td><code>5V</code></td>
+<td>USB VBUS — <strong>not used by any module</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>GPIO20/21 are the hardware UART0 pins</strong>, brought out as pins 8 and 9. The build must have <strong>USB CDC On Boot = Enabled</strong>. Then <code>Serial</code> uses the native USB port (GPIO18/19) and GPIO20/21 are free for the buttons. If CDC is off, the buttons fight the serial console.</p>
+<p><strong>Headers are optional.</strong> The CORE board ships with the 2 × 16 headers loose. This case grips the plain PCB, so solder short pigtails to the castellated pads or fit the headers on the component side only. Pins under the board would hold it off the pocket floor.</p>
+</blockquote>
+<h3 id="module-by-module">Module-by-module</h3>
+<p><strong>OLED (SSD1306, 128×64, <code>0x3C</code>)</strong></p>
+<table>
+<thead>
+<tr>
+<th>OLED pin</th>
+<th>Connect to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>VCC</td>
+<td>3V3</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO5</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO4</td>
+</tr>
+</tbody>
+</table>
+<p>The pin order varies between batches — always read the labels printed on the module, not the order in a photo.</p>
+<p><strong>MPU6050 / MPU6500 (GY-521, <code>0x68</code>)</strong></p>
+<table>
+<thead>
+<tr>
+<th>MPU pin</th>
+<th>Connect to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCC</td>
+<td>3V3</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO5</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO4</td>
+</tr>
+<tr>
+<td>AD0</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>INT</td>
+<td>not connected</td>
+</tr>
+</tbody>
+</table>
+<p><code>AD0</code> <strong>must</strong> go to GND. Floating, the module answers at <code>0x69</code> and the firmware will report <strong>No IMU found</strong>.</p>
+<p><strong>TTP223 touch module</strong></p>
+<table>
+<thead>
+<tr>
+<th>TTP223 pin</th>
+<th>Connect to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCC</td>
+<td>3V3</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>I/O</td>
+<td>GPIO10</td>
+</tr>
+</tbody>
+</table>
+<p>Leave the <strong>A</strong> and <strong>B</strong> mode pads unsoldered. That gives a momentary, active-HIGH output. If you use a bare capacitive pad instead, set <code>TOUCH_IS_CAPACITIVE_PAD</code> to <code>1</code> in the sketch and connect the pad to GPIO10.</p>
+<p><strong>Buttons</strong></p>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Position (seen from the front)</th>
+<th>One leg</th>
+<th>Other leg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1 (forward)</td>
+<td>right button</td>
+<td><code>UART0_TX</code> / GPIO21, pin 8</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>B2 (back)</td>
+<td>left button</td>
+<td><code>UART0_RX</code> / GPIO20, pin 9</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table>
+<p>The firmware enables the internal pull-up, so no resistor is needed. Solder the <strong>diagonally opposite</strong> legs: the two legs on the same long side are internally joined and would read as permanently pressed.</p>
+<p><strong>Buzzer</strong></p>
+<table>
+<thead>
+<tr>
+<th>Buzzer module pin</th>
+<th>Connect to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCC</td>
+<td>3V3</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>I/O</td>
+<td>GPIO3</td>
+</tr>
+</tbody>
+</table>
+<p>The default is an <strong>active-low</strong> module: pulling the I/O pin LOW sounds it. If your module is active-high, either send <code>i</code> in the serial monitor to invert the trigger or change <code>buzzerActiveLow</code> in the sketch.</p>
+<h3 id="wiring-rules">Wiring rules</h3>
+<ol>
+<li><strong>Every VCC goes to 3V3, never 5V.</strong> The ESP32-C3 is not 5 V tolerant. The OLED, MPU and touch module are 3.3 V parts.</li>
+<li><strong>All grounds are one bus.</strong> The board has six GND pins (1, 7, 14, 17, 25, 32); bring every module ground back to the nearest one.</li>
+<li><strong>Keep the antenna clear.</strong> Do not run wires or place metal over the zig-zag antenna at the end of the board away from the micro-USB socket. The case holds that end with two small plastic fingers and leaves the space above it open.</li>
+<li><strong>Twist SDA with GND and SCL with GND</strong> if the wires are longer than about 10 cm. 400 kHz I²C is fast; long loose wires cause random display resets.</li>
+<li><strong>Check for solder bridges before powering.</strong> The CORE pads are close together. A 5V-to-3V3 bridge can kill the board.</li>
+<li><strong>Do not feed 5V into the 3.3V pin.</strong> Power the board from micro-USB, or from a proper 5 V source into <code>5V</code> (pins 16 or 31).</li>
+</ol>
+<h3 id="before-you-power-on">Before you power on</h3>
+<ul>
+<li>[ ] No continuity between <strong>5V</strong> and <strong>3V3</strong>.</li>
+<li>[ ] No continuity between <strong>3V3</strong> and <strong>GND</strong>.</li>
+<li>[ ] OLED and MPU are on <strong>3V3</strong>, not 5V.</li>
+<li>[ ] MPU <code>AD0</code> is on <strong>GND</strong>.</li>
+<li>[ ] Buttons read open when released and short to GND when pressed.</li>
+<li>[ ] Buzzer <code>I/O</code> is on <strong>GPIO3</strong> (not 5V).</li>
+<li>[ ] Nothing is shorting the antenna area.</li>
+</ul>
+<hr />
+<h2 id="assembly">Assembly</h2>
+<p>The reference enclosure is the small <strong>ESP32_Desk_Case_C3</strong> printable case. It
+is USB powered and holds only the parts this firmware uses: the board, OLED,
+MPU6050, TTP223, two 6×6 switches and the buzzer module. The STL files live in
+the <code>ESP32_Desk_Case_C3/out/</code> folder.</p>
+<p><img alt="Assembled case: OLED window on the front, touch heart and two button caps on top, buzzer grille at the back" src="assets/case_iso.png" /></p>
+<h3 id="print-the-case">Print the case</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Part</th>
+<th>Size</th>
+<th>Print</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cover_print.stl</code></td>
+<td>Shell (cover)</td>
+<td>57.3 × 51.3 × 42.1 mm</td>
+<td><strong>Upside-down</strong>, top face on the bed, no supports</td>
+</tr>
+<tr>
+<td><code>base.stl</code></td>
+<td>Bottom plate with snap-in cradles</td>
+<td>53.5 × 47.5 × 4.3 mm</td>
+<td>Flat, countersinks facing up</td>
+</tr>
+<tr>
+<td><code>buttons.stl</code></td>
+<td>Two captive plungers</td>
+<td>8.4 × 8.4 × 7.2 mm each</td>
+<td>Flange on the bed, no supports</td>
+</tr>
+</tbody>
+</table>
+<p>The inside envelope is 54 × 48 × 42 mm, with 1.6 mm walls, 1.6 mm top and a
+2.5 mm base plate. The 51 mm CORE board needs the full inside width, so it sits
+forward under the button towers; the MPU6050 moves to a second cradle behind
+it. Print in PLA or PETG with a 0.4 mm nozzle and 0.2 mm layers,
+3 perimeters, 4 top/bottom layers and 15–20 % gyroid infill.</p>
+<p>The cover is designed to print upside-down so the top face, button towers,
+buzzer pocket and screw bosses all grow upward without supports. If your
+printer bridges poorly, add a small support <strong>only</strong> under the OLED window.</p>
+<h3 id="hardware">Hardware</h3>
+<ul>
+<li>4 × <strong>M3 × 12 mm countersunk</strong> (flat-head) self-tapping screws. The pilots
+  are 2.5 mm diameter and 12 mm deep; longer screws bottom out.</li>
+<li>2 × <strong>6 × 6 × 5 mm</strong> tactile switches, body 6.0–6.2 mm wide (press-fit socket,
+  no glue). A 6 × 6 × 7 switch also fits after setting <code>SW_STEM_ABOVE = 3.5</code> in
+  <code>esp32_desk_case_c3.py</code> and regenerating.</li>
+<li>Thin double-sided tape or VHB for the TTP223 only.</li>
+<li>Optional: a small foam pad behind the OLED to stop it rattling. The ESP32-C3
+  and MPU6050 need neither tape nor glue.</li>
+</ul>
+<h3 id="assembly-order">Assembly order</h3>
+<ol>
+<li><strong>Test-fit the OLED in the cover.</strong> It slides in <strong>from below</strong> and rests on
+   the base plate; the channel has 0.6 mm clearance per side and 0.8 mm behind
+   the PCB. The 4-pin header is at the bottom edge with the pins pointing back
+   into the case. Check that the whole lit area is visible through the window.</li>
+<li><strong>Drop the ESP32-C3 CORE into its base cradle</strong>, micro-USB end against the
+   right wall and the antenna at the left. It runs almost the full inside width,
+   forward under the button towers. Press down gently: the two spring fingers on
+   the antenna end cam outward and snap over the board edge. Plug in a cable and
+   check that the opening lines up. To remove the board, lift one finger tip with
+   a fingernail.</li>
+<li><strong>Press the MPU6050 into its cradle at the back of the base</strong>, behind the
+   ESP32 board, with the X arrow pointing to the front. Its two short-edge
+   fingers snap over it.</li>
+<li><strong>Solder short pigtails</strong> to the OLED, MPU, touch module, buttons and
+   buzzer. Feed them through before closing anything up.</li>
+<li><strong>Stick the TTP223 into the pocket under the lid</strong>, pad side up against the
+   1.0 mm plastic, with VHB or thin double-sided tape. The engraved heart on
+   the top marks the touch spot.</li>
+<li><strong>Drop each plunger into the cover from inside</strong>: shaft first, up through the
+   6.4 mm hole in the lid, until the Ø8.4 flange sits in the Ø8.8 guide bore.
+   The flange is wider than the hole, so the cap is captive. Do this <strong>before</strong>
+   fitting the switch.</li>
+<li><strong>Press a switch into each socket from inside the cover</strong>, stem pointing up
+   through the Ø5.2 shoulder ring. Push until the body stops on the ring; the
+   four 0.2 mm crush ribs hold it. No glue. The stem rests on the back of the
+   flange and its spring returns the cap after every press.</li>
+<li><strong>Press each cap</strong>: you should feel a clean click and the cap should spring
+   back to 2.8 mm above the lid.</li>
+<li><strong>Slide the buzzer module into its pocket from below</strong>, can facing the
+   9 × 3 grille in the lid.</li>
+<li><strong>Fit the cover onto the base</strong> and drive the four M3 × 12 screws from
+    below.</li>
+<li><strong>Flash the firmware</strong> (see Software setup), then close the case.</li>
+</ol>
+<h3 id="glue-free-button-stack">Glue-free button stack</h3>
+<p><img alt="Button stack in the lid: captive flange, shoulder ring and press-fit socket" src="assets/button_assembly.png" /></p>
+<p>Nothing on the button is glued:</p>
+<ul>
+<li><strong>Flange:</strong> the Ø8.4 flange sits in the Ø8.8 bore under the lid. It cannot
+  fall out through the Ø6.4 lid hole, and the Ø6.0 shaft is what you press.</li>
+<li><strong>Shoulder ring:</strong> the 0.8 mm ring with its Ø5.2 stem hole stops the switch
+  body and lets the 3.5 mm stem through.</li>
+<li><strong>Press-fit socket:</strong> the 6.2 mm square socket has four 0.2 mm crush ribs that
+  grip any 6.0–6.2 mm switch body.</li>
+<li><strong>Return spring:</strong> the switch's own spring pushes the stem up against the
+  flange and returns the cap after each click.</li>
+</ul>
+<h3 id="inside-layout">Inside layout</h3>
+<p><img alt="Dimensioned top view of the case: OLED at the front, buttons left and right of it, the 51 mm ESP32-C3 CORE across the middle under the buttons, MPU6050 behind it, touch module in the middle, buzzer at the back, micro-USB through the right wall" src="assets/case_plan.png" /></p>
+<ul>
+<li><strong>OLED</strong> sits against the front wall behind the visor window, glass facing out.</li>
+<li><strong>Buttons</strong> are at the front of the top, left and right of the OLED: left = B2 (back), right = B1 (forward).</li>
+<li><strong>ESP32-C3 CORE</strong> snaps into the cradle across the middle of the base, micro-USB to the right; the socket exits the right wall through the 9.0 × 4.0 mm opening.</li>
+<li><strong>MPU6050</strong> snaps into the cradle at the back of the base, behind the board, X arrow to the front.</li>
+<li><strong>TTP223</strong> is taped under the heart in the lid.</li>
+<li><strong>Buzzer</strong> hangs from the lid at the back, above the MPU, under the grille.</li>
+<li><strong>Cooling vents</strong> are in the narrow strip between the OLED channel and the front edge of the board.</li>
+</ul>
+<h3 id="fitting-notes">Fitting notes</h3>
+<ul>
+<li>The TTP223 works through the 1.0 mm lid. More than about 3 mm of plastic makes it sluggish; less can let the top flex and crack.</li>
+<li>The OLED is held by side rails, back lips and top stops. It is not screwed in.</li>
+<li>The OLED window is derived from the lit area (bottom of the lit rectangle 10 mm above the PCB bottom), so the bottom row of text is no longer hidden. The channel has 0.6 mm clearance per side.</li>
+<li>The USB opening is a closed 9.0 × 4.0 mm rounded slot centred on the connector shell, with a 0.8 mm relief pocket on the inside face so the plug shoulder clears the wall. It clears both the micro-USB shell on this board and a USB-C shell on the other 21 × 51 variant. Do not pull the board back with the cable.</li>
+<li>The 51 mm board leaves only about 3 mm between the OLED channel and its front edge. Route the OLED pigtails sideways in that gap and keep the header pins from pressing on the board.</li>
+<li>Do not cover the buzzer grille with tape; it becomes very quiet.</li>
+<li>Support the OLED PCB at the corners, never press on the glass.</li>
+</ul>
+<hr />
+<h2 id="software-setup">Software setup</h2>
+<h3 id="1-install-the-esp32-core">1. Install the ESP32 core</h3>
+<p>In Arduino IDE 2.x:</p>
+<ol>
+<li><strong>File → Preferences → Additional boards manager URLs</strong> — add
+   <code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li>
+<li><strong>Tools → Board → Boards Manager</strong>, search <strong>esp32</strong> by Espressif, install it.
+   This build was tested with <strong>esp32 core 3.3.12</strong>; 3.x is required.</li>
+<li><strong>Tools → Manage Libraries</strong>, install <strong>Adafruit GFX Library</strong> and <strong>Adafruit SSD1306</strong>. Accept the <strong>Adafruit BusIO</strong> dependency when prompted.</li>
+</ol>
+<p><code>WiFi</code>, <code>WebServer</code>, <code>ESPmDNS</code>, <code>Preferences</code>, <code>DNSServer</code> and <code>Update</code> come with the ESP32 core.</p>
+<h3 id="2-open-the-sketch">2. Open the sketch</h3>
+<p>The project is two files in one folder (plus an unused artwork header):</p>
+<pre><code>sketch_nov26a/
+├── sketch_nov26a.ino      ← main firmware
+├── matrix_ui.h            ← web studio, canvas, Wi-Fi portal
+└── portrait_bitmap.h      ← optional portrait artwork
+</code></pre>
+<p>Open <code>sketch_nov26a.ino</code>. <code>matrix_ui.h</code> must sit in the same folder; Arduino will not find it anywhere else.</p>
+<h3 id="3-board-settings">3. Board settings</h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Board</td>
+<td><strong>ESP32C3 Dev Module</strong></td>
+</tr>
+<tr>
+<td>USB CDC On Boot</td>
+<td><strong>Enabled</strong></td>
+</tr>
+<tr>
+<td>CPU Frequency</td>
+<td>160 MHz</td>
+</tr>
+<tr>
+<td>Flash Size</td>
+<td><strong>4 MB</strong></td>
+</tr>
+<tr>
+<td>Flash Mode</td>
+<td><strong>DIO</strong></td>
+</tr>
+<tr>
+<td>Flash Frequency</td>
+<td>80 MHz</td>
+</tr>
+<tr>
+<td>Partition Scheme</td>
+<td><strong>Minimal SPIFFS (1.9 MB APP / 1.9 MB SPIFFS)</strong></td>
+</tr>
+<tr>
+<td>Upload Speed</td>
+<td>921600 (fall back to 115200 if uploads fail)</td>
+</tr>
+<tr>
+<td>Port</td>
+<td>The COM port that appears when you plug the board in</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Flash Mode must be DIO.</strong> C3 CORE boards have DIO-only flash. With QIO the bootloader cannot read the partition table and the board reboot-loops with <code>partition 0 invalid magic number</code>.</p>
+<p><strong>Partition Scheme must have an OTA slot.</strong> <code>min_spiffs</code> gives 1.9 MB per app slot and keeps web OTA working. <code>huge_app</code> also fits, but it has no second slot, so OTA is not available — USB flashing only.</p>
+</blockquote>
+<h3 id="4-compile-and-upload">4. Compile and upload</h3>
+<p>Press <strong>Verify</strong> first, then <strong>Upload</strong>. A healthy build reports about:</p>
+<pre><code>Sketch uses 1,395,627 bytes (70%) of program storage space.
+Global variables use 51,272 bytes (15%) of dynamic memory.
+</code></pre>
+<p>If the upload cannot connect:</p>
+<ol>
+<li>Hold <strong>BOOT</strong> (the small button on the board).</li>
+<li>Tap <strong>RST</strong>, then release <strong>BOOT</strong>.</li>
+<li>Upload again.</li>
+</ol>
+<p>If it still fails, lower the upload speed to <strong>115200</strong> and try a different micro-USB cable. Many charge-only cables have no data lines.</p>
+<h3 id="5-serial-monitor">5. Serial monitor</h3>
+<p>Open <strong>Tools → Serial Monitor</strong> at <strong>115200 baud</strong>. With USB CDC enabled you should see:</p>
+<pre><code>CUTE DESK ASSISTANT
+...
+Boot TZ: IST
+Boot clock: 14:35
+Calibrating: Keep still...
+Setup complete!
+WiFi trying: Manoj Hegde
+WiFi event: got IP 192.168.0.2
+WiFi connected
+IP: 192.168.0.2
+RSSI: -35
+</code></pre>
+<p><code>Boot TZ</code> is the saved timezone. <code>Boot clock</code> is the local time kept across a reset. If it says <code>waiting for NTP</code>, the clock will set after Wi-Fi connects.</p>
+<h3 id="6-command-line-build-optional">6. Command-line build (optional)</h3>
+<pre><code class="language-powershell">arduino-cli compile --upload -p COM5 `
+  --fqbn &quot;esp32:esp32:esp32c3:PartitionScheme=min_spiffs,CDCOnBoot=cdc,FlashSize=4M,FlashMode=dio&quot; `
+  &quot;C:\path\to\sketch_nov26a&quot;
+</code></pre>
+<hr />
+<h2 id="first-boot">First boot</h2>
+<ol>
+<li><strong>Splash</strong> - <code>CUTE DESK / ASSISTANT</code>.</li>
+<li><strong>Motion sensor</strong> — <code>Initializing / Motion Sensor...</code>, then <code>Calibrating / Keep still...</code>.
+   Put the device flat and leave it alone. If it detects movement it prints <code>Device moved during calibration, retrying...</code> and starts again.</li>
+<li><strong>Wi-Fi</strong> — it tries the last working network first, then the other saved networks, 10 seconds each.</li>
+<li><strong>Clock</strong> — time is set by NTP. The default timezone is <strong>IST</strong>; change it in settings or on the web.</li>
+<li><strong>Ready</strong> — <code>Ready! :)</code> and the eyes.</li>
+</ol>
+<p>If no saved network answers, the device opens the <strong>CuteDeskAssistant</strong> hotspot automatically. If the IMU is missing it prints <code>No IMU found / Continuing...</code>; the eyes still work, but tilt-following and shake reactions are disabled.</p>
+<blockquote>
+<p><strong>Calibration tip:</strong> the MPU is calibrated from the resting 1 g vector, so it works with genuine and clone modules. If calibration fails, motion is disabled rather than left running with a bad baseline. Recalibrate from the <strong>MOTION</strong> page with B2 hold, or power-cycle and keep still.</p>
+</blockquote>
+<hr />
+<h2 id="controls-and-gestures">Controls and gestures</h2>
+<h3 id="b1-forward-button-gpio21">B1 — forward button (GPIO21)</h3>
+<table>
+<thead>
+<tr>
+<th>Gesture</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tap</strong></td>
+<td>Next page — the page changes the instant you release</td>
+</tr>
+<tr>
+<td><strong>Double-tap</strong></td>
+<td>Previous page. The first tap moves forward, the second snaps back one page from where you started (second press within 0.6 s)</td>
+</tr>
+<tr>
+<td><strong>Triple-tap</strong></td>
+<td>Open the settings menu (0.6 s between taps)</td>
+</tr>
+<tr>
+<td><strong>Hold 1 s</strong></td>
+<td>On the eyes page: open settings. On any other page: jump back to the eyes. On the alarm page: toggle that alarm on/off.</td>
+</tr>
+<tr>
+<td><strong>Hold 3 s</strong></td>
+<td>Start the Wi-Fi setup hotspot</td>
+</tr>
+<tr>
+<td><strong>Hold 10 s</strong></td>
+<td>Forget all saved Wi-Fi networks and reboot into setup mode</td>
+</tr>
+<tr>
+<td><strong>Hold 1.5 s on the game page</strong></td>
+<td>Leave the game and return to the eyes</td>
+</tr>
+<tr>
+<td><strong>Tap while the alarm rings</strong></td>
+<td>Snooze for 9 minutes</td>
+</tr>
+<tr>
+<td><strong>Hold 0.7 s while the alarm rings</strong></td>
+<td>Stop the alarm for good</td>
+</tr>
+</tbody>
+</table>
+<p>On the game page the button belongs to the game: a tap flaps, and a 1.5 s hold exits. You cannot page through while playing.</p>
+<p>Every B1 click beeps on release and the page changes there and then — there is no waiting for the double-tap window to close. If a second press follows within 0.6 s, the firmware treats it as "back": it snaps to the page before the one you started from, without a second wipe. The window is deliberately long, because a stiff case button or a sticky plunger often needs 300-400 ms between clicks.</p>
+<h4 id="response-timings">Response timings</h4>
+<table>
+<thead>
+<tr>
+<th>Gesture</th>
+<th>Time</th>
+<th>What you notice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contact debounce</td>
+<td>40 ms</td>
+<td>A tap is registered 40 ms after the contact settles</td>
+</tr>
+<tr>
+<td>Single tap</td>
+<td>instant</td>
+<td>Beep and page change on release; a 150 ms wipe reveals the page</td>
+</tr>
+<tr>
+<td>Double-tap</td>
+<td>second press within 0.6 s</td>
+<td>You see the next page, then it snaps back one</td>
+</tr>
+<tr>
+<td>Triple-tap</td>
+<td>third press within 0.6 s of the second</td>
+<td>Settings menu (the page underneath is restored)</td>
+</tr>
+<tr>
+<td>B1 hold</td>
+<td>1.0 s</td>
+<td>Eyes page, or settings from the eyes page</td>
+</tr>
+<tr>
+<td>Wi-Fi portal</td>
+<td>3.0 s</td>
+<td>Setup hotspot starts</td>
+</tr>
+<tr>
+<td>Forget Wi-Fi</td>
+<td>10.0 s</td>
+<td>Networks erased, device reboots</td>
+</tr>
+<tr>
+<td>B2 tap</td>
+<td>40 ms debounce</td>
+<td>Previous page</td>
+</tr>
+<tr>
+<td>B2 double-tap</td>
+<td>second press within 250 ms</td>
+<td>Eyes ↔ last info page</td>
+</tr>
+<tr>
+<td>B2 hold</td>
+<td>0.7 s</td>
+<td>Context action for the page</td>
+</tr>
+<tr>
+<td>Touch tap</td>
+<td>on release, 40 ms debounce</td>
+<td>Expression / page action</td>
+</tr>
+<tr>
+<td>Touch hold</td>
+<td>0.65 s (pages) / 1.2 s (eyes = petting)</td>
+<td>Stopwatch reset, timer start, petting</td>
+</tr>
+<tr>
+<td>Alarm ringing</td>
+<td>tap = snooze, 0.7 s hold = stop</td>
+<td>Snooze 9 min or silence</td>
+</tr>
+</tbody>
+</table>
+<p>A tap acts the moment you release, so the beep and the page arrive together. The only visible cost of the 0.6 s window is that a double-tap shows the next page for a moment before snapping back to the previous one.</p>
+<h3 id="b2-back-button-gpio20">B2 — back button (GPIO20)</h3>
+<p>Both buttons are fitted and working. A sticking or over-tight plunger can still hold B2 shut, so if the pin never goes high in the first 3 s after boot, the firmware blocks B2 and the B1 + B2 chord until B2 is seen released — a B1 hold is never mistaken for the chord, every page and the settings menu still work from B1 alone meanwhile, and that first release does not count as a tap. Gestures:</p>
+<table>
+<thead>
+<tr>
+<th>Gesture</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tap</strong></td>
+<td>Previous page</td>
+</tr>
+<tr>
+<td><strong>Double-tap</strong></td>
+<td>Eyes ↔ last info page; on the alarm page, next alarm slot; in the game, start/restart</td>
+</tr>
+<tr>
+<td><strong>Hold 0.7 s</strong></td>
+<td>Context action for the current page (see the page table)</td>
+</tr>
+<tr>
+<td><strong>B1 + B2 hold</strong></td>
+<td>Settings menu (redundant with B1 triple-tap)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="touch-pad-gpio10">Touch pad (GPIO10)</h3>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Gesture</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eyes</td>
+<td>Tap</td>
+<td>Next expression (Normal → Happy → Angry → … → Hopeful)</td>
+</tr>
+<tr>
+<td>Eyes</td>
+<td>Hold ~1.2 s</td>
+<td>Petting: heart eyes, blush and a soft purr; release restores the face</td>
+</tr>
+<tr>
+<td>Clock, Wi-Fi, weather, forecast, motion, system</td>
+<td>Tap</td>
+<td>Return to the eyes and advance the expression</td>
+</tr>
+<tr>
+<td>Stopwatch, timer, focus, alarm, calendar</td>
+<td>Tap</td>
+<td>The page action: start/pause, cycle preset, adjust the alarm, next month</td>
+</tr>
+<tr>
+<td>Stopwatch</td>
+<td>Tap</td>
+<td>Start / stop</td>
+</tr>
+<tr>
+<td>Stopwatch</td>
+<td>Hold</td>
+<td>Reset</td>
+</tr>
+<tr>
+<td>Timer</td>
+<td>Tap</td>
+<td>Cycle preset; start / pause while running</td>
+</tr>
+<tr>
+<td>Timer</td>
+<td>Hold</td>
+<td>Start, or reset while running</td>
+</tr>
+<tr>
+<td>Focus</td>
+<td>Tap</td>
+<td>Start / pause</td>
+</tr>
+<tr>
+<td>Focus</td>
+<td>Hold</td>
+<td>Reset</td>
+</tr>
+<tr>
+<td>Alarm</td>
+<td>Tap</td>
+<td>+1 on the selected field</td>
+</tr>
+<tr>
+<td>Alarm</td>
+<td>Hold</td>
+<td>Next field (hour → minute → days)</td>
+</tr>
+<tr>
+<td>Calendar</td>
+<td>Tap</td>
+<td>Next month</td>
+</tr>
+<tr>
+<td>Calendar</td>
+<td>Hold</td>
+<td>Jump back to the current month</td>
+</tr>
+<tr>
+<td>Canvas</td>
+<td>Tap</td>
+<td>Cycle Draw → Text → animations</td>
+</tr>
+<tr>
+<td>Game</td>
+<td>Tap</td>
+<td>Flap</td>
+</tr>
+<tr>
+<td>Game</td>
+<td>Hold 1.5 s</td>
+<td>Leave the game</td>
+</tr>
+<tr>
+<td>Ringing alarm</td>
+<td>Tap</td>
+<td>Snooze 9 minutes</td>
+</tr>
+</tbody>
+</table>
+<p>A first touch on a sleeping or dimmed screen only wakes it; it does not also change the expression.</p>
+<hr />
+<h2 id="the-fourteen-pages">The fourteen pages</h2>
+<p><img alt="Screen tour: all fourteen pages in order, drawn at 128×64 with the device's 5×7 font" src="assets/screen_tour.png" /></p>
+<p>The pages are in this order. B1 tap moves forward; B2 tap or B1 double-tap moves back.</p>
+<h3 id="1-eyes">1. EYES</h3>
+<p>The face. Eyes follow the tilt of the device with spring physics and a little idle drift: lean the device left and the eyes look left, lean it right and they look right — and the whole face (brows, mouth, cheeks) leans up to 6 px with them, so the head turns as well as glancing; sparkles, sweat drops and other accessories stay put. It blinks at random, double-blinks occasionally, and switches expression behind a blink.</p>
+<ul>
+<li><strong>Touch tap</strong> cycles the 24 expressions. A tap also takes the face out of Auto, so the one you stop on stays.</li>
+<li><strong>Touch hold</strong> pets it: heart eyes, blush, and a purr every 1.4 s.</li>
+<li><strong>Shake</strong> the device for a surprised/excited reaction.</li>
+<li><strong>Tilt</strong> it: the pupils follow the lean direction, clamped so they stay inside the eyes.</li>
+<li><strong>Weather</strong> drives the face too: clear day is Cool, clear night is Sleepy, partly cloudy is Happy, overcast is Normal, rain is Crying, fog is Bored, a thunderstorm or bitter cold is Anxious, snow is Excited, and a 40 °C afternoon is Sleepy. It only changes when the sky actually changes, and it leaves a face you picked by hand alone for a minute.</li>
+<li><strong>Auto</strong> in the web studio lets the face move on by itself. The interval starts at <strong>0 s</strong>, which means <em>weather only</em>: the face still follows the sky, but never cycles on its own. Set 5–120 s to have it wander through all 24 faces.</li>
+<li>After 60 s without interaction it dozes off (sleepy eyes with floating Z's); the animation still runs at full rate. The OLED dims after 3 minutes (20 s at night if night auto-dim is on). Any touch or button wakes it.</li>
+</ul>
+<p><img alt="All 24 expressions, drawn with the implemented style-A eyes and the little “w” cat mouth" src="assets/expressions.png" /></p>
+<p>The order the face cycles in is: Normal, Happy, Angry, Surprised, Sleepy, Love, Wink, Confused, Crying, Cool, Starstruck, Bored, Excited, Suspicious, Dizzy, Shy, Smug, Anxious, Relieved, Proud, Curious, Playful, Grumpy and Hopeful.</p>
+<h3 id="2-clock">2. CLOCK</h3>
+<p>Big local time, date, outdoor temperature, a seconds sweep and a “percent of the day” readout. 24-hour or 12-hour is a setting.</p>
+<ul>
+<li>Tap <strong>B1</strong> to leave; <strong>B2 hold</strong> toggles 12/24 h. (There is also a CLOCK item in settings.)</li>
+<li>If the clock says <strong>NO TIME</strong>, it has not reached NTP yet. Connect Wi-Fi or hold B1 3 s for the portal.</li>
+</ul>
+<h3 id="3-alarm">3. ALARM</h3>
+<p>Three alarm slots, each with hour, minute and a day preset (Every day, Weekdays, Weekends).</p>
+<ul>
+<li><strong>Touch tap</strong> adds 1 to the selected field. <strong>Touch hold</strong> moves to the next field.</li>
+<li><strong>B1 hold</strong> toggles the slot on/off.</li>
+<li><strong>B2 double-tap</strong> moves to the next slot.</li>
+<li>A ringing alarm: <strong>B1 tap</strong> or <strong>touch</strong> snoozes 9 minutes; <strong>B1 hold 0.7 s</strong> stops it. It also gives up by itself after 1 minute.</li>
+<li>The alarm ignores mute and quiet hours. Snooze is shown as <code>SNOOZED 9 MIN</code>.</li>
+</ul>
+<h3 id="4-calendar">4. CALENDAR</h3>
+<p>A real month grid with today highlighted. Set an optional event in the web studio and the header becomes a countdown: <code>TODAY</code>, <code>3D</code>, or <code>5D AGO</code>.</p>
+<ul>
+<li><strong>Touch tap</strong> next month; <strong>touch hold</strong> back to today.</li>
+<li><strong>B2 hold</strong> previous month.</li>
+<li>The month grid is calculated locally; it works without Wi-Fi once the clock is set.</li>
+</ul>
+<h3 id="5-stopwatch">5. STOPWATCH</h3>
+<p>Centisecond stopwatch with a ring gauge and three laps.</p>
+<ul>
+<li><strong>Touch tap</strong> start/stop; <strong>touch hold</strong> reset.</li>
+<li><strong>B2 hold</strong> records a lap; the last and best lap are shown at the bottom for a few seconds.</li>
+</ul>
+<h3 id="6-timer">6. TIMER</h3>
+<p>Countdown timer with presets of 1, 3, 5, 10, 15, 30 and 60 minutes. The default is 5 minutes.</p>
+<ul>
+<li><strong>Touch tap</strong> cycles the preset when idle; starts when ready; pauses/resumes while running.</li>
+<li><strong>Touch hold</strong> starts, or resets while running.</li>
+<li><strong>B2 hold</strong> adds one minute at any time.</li>
+<li>When it ends it flashes <strong>TIME UP / 00:00</strong> and beeps (mute is respected; quiet hours are not, because you set it on purpose).</li>
+<li>The web studio can set any value from 1 to 120 minutes.</li>
+</ul>
+<h3 id="7-focus">7. FOCUS</h3>
+<p>A Pomodoro timer: 25 minutes work, 5 minutes break, and a 15-minute long break after every fourth completed session. The seven small bars are the last seven days.</p>
+<ul>
+<li><strong>Touch tap</strong> start/pause; <strong>touch hold</strong> reset.</li>
+<li><strong>B2 hold</strong> skips to the next phase.</li>
+<li>Completed sessions are counted per day and survive a reboot.</li>
+</ul>
+<h3 id="8-wi-fi">8. WI-FI</h3>
+<p>Shows the current SSID, IP address, RSSI, quality word and a signal meter.</p>
+<ul>
+<li>When the setup portal is on, this page switches to <strong>SETUP PORTAL</strong>: AP name, password and <code>http://192.168.4.1</code>.</li>
+<li><strong>B2 hold</strong> reconnects.</li>
+<li><strong>B1 hold 3 s</strong> starts the portal; <strong>B1 hold 10 s</strong> forgets all networks and reboots.</li>
+</ul>
+<h3 id="9-weather">9. WEATHER</h3>
+<p>Current conditions for the place in the header. The header starts as <strong>Bengaluru</strong> and changes to whatever city you search in the web studio, for example <strong>Mumbai</strong>. The page shows temperature, description, feels-like, humidity, wind, a moon icon at night, and a LIVE/OLD/SYNC tag. Weather is refreshed every 15 minutes.</p>
+<ul>
+<li><strong>B2 hold</strong> requests a refresh now.</li>
+<li><code>NO WEATHER</code> with a reason means the API was unreachable; the last good data stays on screen with an <strong>OLD</strong> tag.</li>
+<li>A rain alert can be enabled in the web studio; night auto-dim uses the API's <code>is_day</code> flag.</li>
+</ul>
+<h3 id="10-forecast">10. FORECAST</h3>
+<p>Three day rows — tomorrow, the day after and the third day — each with the weekday label, an icon, high/low and chance of rain. The chip in the corner is the European AQI, colour-coded.</p>
+<ul>
+<li><strong>B2 hold</strong> refreshes both weather and forecast.</li>
+<li>Without a synced clock the labels read <code>TMR</code>, <code>+2</code>, <code>+3</code>.</li>
+</ul>
+<h3 id="11-canvas">11. CANVAS</h3>
+<p>The whole 128×64 panel becomes a canvas. From the web studio you can draw with pen, eraser, line, rectangle, box, circle, disc and flood fill; upload an image (fitted and dithered to 1-bit); send scrolling text; or run one of seven animations. Four 1 KB slots keep pictures in flash.</p>
+<ul>
+<li><strong>Touch tap</strong> cycles Draw → Text → animations.</li>
+<li><strong>B2 hold</strong> does the same cycle.</li>
+<li>Drawing is done from the web studio; this page just displays the result.</li>
+</ul>
+<h3 id="12-motion">12. MOTION</h3>
+<p>A bubble level: roll, pitch and a dot that follows the tilt. The IMU name is shown in the header.</p>
+<ul>
+<li><strong>B2 hold</strong> recalibrates. Keep the device still while it does.</li>
+<li>If it says <strong>NO SENSOR</strong>, the I²C wiring or <code>AD0</code> is wrong, or the module did not answer at <code>0x68</code>.</li>
+</ul>
+<h3 id="13-system">13. SYSTEM</h3>
+<p>Four cards: free heap, minimum free heap, uptime and <strong>CHIP</strong> — the ESP32's on-die temperature sensor, not room temperature. Handy for spotting a warm enclosure or a busy loop. The top-right chip is RSSI, or <code>NO WIFI</code>.</p>
+<p>Free heap should stay well above ~100 KB. The chip figure is normally 40–60 °C on a desk and climbs a few degrees while the radio is busy; anything near 80 °C means the case is too closed.</p>
+<h3 id="14-game">14. GAME</h3>
+<p>A tiny one-button Flappy-style game. Three pipes, 22 px gap, 33 ms frame.</p>
+<ul>
+<li><strong>Tap B1 or the touch pad</strong> to flap. The first tap starts a run; a tap after game over starts again.</li>
+<li><strong>Hold B1 or touch for 1.5 s</strong> to leave the game and return to the eyes.</li>
+<li><strong>B2 tap</strong> pauses/resumes; <strong>B2 hold</strong> starts a new run.</li>
+<li>Best score is stored in flash and shown on the game-over screen.</li>
+</ul>
+<blockquote>
+<p>The game is deliberately the last page, so leaving it wraps back to the eyes.</p>
+</blockquote>
+<hr />
+<h2 id="settings-menu">Settings menu</h2>
+<p>Open with <strong>B1 triple-tap</strong>, <strong>B1 hold on the eyes page</strong>, or <strong>B1 + B2 hold</strong>. Close with <strong>B1 hold</strong> (or B2 hold).</p>
+<table>
+<thead>
+<tr>
+<th>Gesture</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>B1 tap</strong></td>
+<td>Change the selected value</td>
+</tr>
+<tr>
+<td><strong>B1 double-tap</strong></td>
+<td>Next item</td>
+</tr>
+<tr>
+<td><strong>B1 hold</strong></td>
+<td>Exit</td>
+</tr>
+<tr>
+<td><strong>B2 tap</strong></td>
+<td>Next item</td>
+</tr>
+<tr>
+<td><strong>B2 hold</strong></td>
+<td>Exit</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>BRIGHTNESS</strong></td>
+<td>Steps through 20 %, 40 %, 60 %, 80 %, 100 %</td>
+</tr>
+<tr>
+<td><strong>CLOCK</strong></td>
+<td>24H / 12H</td>
+</tr>
+<tr>
+<td><strong>BUZZER</strong></td>
+<td>ON / OFF (UI beeps; alarms still ring)</td>
+</tr>
+<tr>
+<td><strong>QUIET</strong></td>
+<td>ON / OFF. Default 22:00–07:00; set the start/end hours in the web studio. UI beeps are muted, alarms and timers still sound</td>
+</tr>
+<tr>
+<td><strong>TIMEZONE</strong></td>
+<td>IST, UTC, LON, BER, NYC, LAX, SYD, TOK. Applies immediately and is saved</td>
+</tr>
+<tr>
+<td><strong>EXIT</strong></td>
+<td>Closes the menu</td>
+</tr>
+</tbody>
+</table>
+<p>Settings are written to flash with a short debounce, so a rapid burst of changes costs one commit. Timezone changes are committed immediately so a reset cannot revert them.</p>
+<hr />
+<h2 id="web-studio">Web studio</h2>
+<p><img alt="The web studio in Draw mode. Under the live preview: the Device page switcher and the 24-face picker" src="assets/web_studio.jpg" /></p>
+<p>Open <code>http://&lt;device-ip&gt;/</code> (on most networks <code>http://esp32-matrix.local/</code> also works) from the same network. The header shows the current page, Wi-Fi strength, alarm state and free heap. The large preview is a live copy of the OLED; the <strong>Pixels / LED matrix</strong> switch only changes the preview style.</p>
+<h3 id="device">Device</h3>
+<p>The <strong>Device</strong> card is the remote control:</p>
+<ul>
+<li><strong>Page buttons</strong> — jump straight to any of the fourteen pages. The device changes page immediately, even if it is across the room.</li>
+<li><strong>Status line</strong> — IP address, uptime, chip temperature, free heap, reset reason and firmware version.</li>
+<li><strong>Restart</strong> — reboots the assistant (asks first).</li>
+<li><strong>Refresh weather</strong> — forces a fetch now instead of waiting for the 15-minute timer.</li>
+</ul>
+<blockquote>
+<p><strong>Web admin login:</strong> Restart, firmware OTA and every Wi-Fi change (save/connect/remove/forget) ask for a browser login — username <code>admin</code>, password is the <code>WEB_PASS</code> value compiled into the sketch (default <code>admin</code> on this unit; change <code>WEB_PASS</code> in <code>sketch_nov26a.ino</code> and reflash to change it). Everything else in the web studio stays open.</p>
+</blockquote>
+<h3 id="face-picker">Face picker</h3>
+<p>All 24 expressions as a button grid, with the current face named above it.</p>
+<ul>
+<li>Tap a face to show it. This switches <strong>Auto</strong> off, so the face stays.</li>
+<li><strong>Auto</strong> + an interval in seconds makes the face wander through the list on its own (5–120 s). <strong>0 s is the default and means weather only</strong>: the face still follows the sky, but never cycles by itself.</li>
+<li>Touch, B2 holds and <code>Find my device</code> also drop out of Auto; tick <strong>Auto</strong> again to resume.</li>
+</ul>
+<h3 id="weather-location">Weather location</h3>
+<p>Type a city and press <strong>Search</strong>. The device asks Open-Meteo's geocoding service for the best match, saves the latitude, longitude and place name in flash, and reloads the forecast. The card shows the current place; the WEATHER page header uses the same name. Searching a city needs Wi-Fi, but the saved place survives reboots.</p>
+<h3 id="draw">Draw</h3>
+<ul>
+<li><strong>Pen, eraser, line, rect, box, circle, disc, fill</strong></li>
+<li>Brush size 1–6 px</li>
+<li><strong>Clear, Invert, arrows, Flip H, Flip V</strong></li>
+<li>Presets: Heart, Smile, Eyes, Frame, Checker</li>
+<li><strong>Upload image…</strong> — fitted to 128×64, dithered to black and white, then sent to the OLED</li>
+</ul>
+<h3 id="text">Text</h3>
+<p>Up to 63 printable ASCII characters, size 1–6, optional always-scroll and a scroll delay from 15–200 ms per step. Short text can stay still and centred.</p>
+<h3 id="animate">Animate</h3>
+<p>Seven full-resolution animations: <strong>Heartbeat, Rain, Scanner, Life (Game of Life), Ripple, Spiral, Starfield</strong>, with a 20–400 ms step delay.</p>
+<h3 id="saved-slots">Saved slots</h3>
+<p>Four 1 KB pictures in flash. Tap a slot to load it; <strong>Save here</strong> stores what the screen shows now. The factory slots are a heart, a smiley, the ESP32 logo and a checkerboard.</p>
+<p><img alt="Desk tools lower down the same page: stopwatch, timer, focus, brightness, alarms, quiet hours, time zone, next event, weather location and firmware update" src="assets/web_tools.jpg" /></p>
+<h3 id="desk-tools">Desk tools</h3>
+<ul>
+<li><strong>Device</strong> — page buttons, status line, restart, refresh weather</li>
+<li><strong>Face picker</strong> — all 24 expressions, Auto and the rotation interval</li>
+<li><strong>Weather location</strong> — search any city by name</li>
+<li><strong>Stopwatch</strong> — start, reset, live time</li>
+<li><strong>Timer</strong> — 1–120 minutes, set/start/reset</li>
+<li><strong>Focus</strong> — work/break minutes, start/reset, sessions today</li>
+<li><strong>OLED brightness</strong> — 0–100 %</li>
+<li><strong>Alarms</strong> — all three slots, day preset, enable and save</li>
+<li><strong>Quiet hours</strong> — on/off and the hour range</li>
+<li><strong>Time zone</strong> — apply immediately</li>
+<li><strong>Next event</strong> — date + label for the calendar countdown</li>
+<li><strong>Display &amp; alerts</strong> — dim at night, rain alert</li>
+<li><strong>Find my device</strong> — double beep, surprised face, jumps to the eyes page</li>
+<li><strong>Change WiFi network</strong> — opens the Wi-Fi setup page (<code>/wifi</code>)</li>
+<li><strong>Firmware update (OTA)</strong> — upload a <code>.bin</code> built with an OTA-capable partition scheme (asks for the web admin login first)</li>
+</ul>
+<p>Every edit marks the panel <strong>unsaved changes</strong>. Press <strong>Save</strong> (or the card's button) before leaving; the page deliberately does not overwrite what you are typing.</p>
+<hr />
+<h2 id="wi-fi-setup">Wi-Fi setup</h2>
+<p><img alt="The Wi-Fi portal with saved networks" src="assets/wifi_portal.jpg" /></p>
+<h3 id="first-time-setup">First-time setup</h3>
+<ol>
+<li>Hold <strong>B1 for 3 seconds</strong>. The <strong>WI-FI</strong> page shows <code>SETUP PORTAL</code>, the AP name and password.</li>
+<li>On your phone/PC, join <strong>CuteDeskAssistant</strong>. The password is <code>cute-</code> plus the last four hex digits of the chip MAC, for example <code>cute-3f2a</code>.</li>
+<li>Open <strong>http://192.168.4.1</strong>. The captive-portal DNS usually opens it automatically.</li>
+<li>Pick a network from the scan list (or type the SSID), enter the password, press <strong>Save &amp; restart</strong>. Save/connect/remove/forget ask for the web admin login (username <code>admin</code>, password <code>WEB_PASS</code> — see the Device card note above).</li>
+<li>The device restarts, tries that network first, and falls through the other saved networks if it fails.</li>
+</ol>
+<p>The portal stays on for <strong>5 minutes after the device connects</strong>, then switches itself off. The AP+STA mode means the portal still works while the device is connected to your network.</p>
+<h3 id="saved-networks">Saved networks</h3>
+<p>Up to <strong>four</strong> networks are kept in flash. The list shows each network with:</p>
+<ul>
+<li><strong>Connect now: <name></strong> — moves it to the front and restarts, so the clean boot path joins it first</li>
+<li><strong>Remove</strong> — deletes just that entry</li>
+<li><strong>Forget all saved networks</strong> — wipes the list and restarts into setup mode</li>
+</ul>
+<p>Saving a network makes it the preferred one. If it is unreachable, the boot loop rotates through <strong>all</strong> saved networks and wraps around, 10 seconds each, so one dead entry cannot hide a working one. If the whole list fails, the radio is power-cycled and the setup portal opens.</p>
+<h3 id="hotspot-notes">Hotspot notes</h3>
+<ul>
+<li>The ESP32-C3 is <strong>2.4 GHz only</strong>. It cannot see a 5 GHz hotspot.</li>
+<li>WPA2-Personal works. WPA3-only and captive portals (hotel/airport logins) do not.</li>
+<li>On Android, set the hotspot band to <strong>2.4 GHz</strong> and keep the phone awake while the device joins.</li>
+<li>The IP is shown on the <strong>WI-FI</strong> page. Use that IP in the browser; <code>http://esp32-matrix.local/</code> usually works too.</li>
+<li>If the device joined the wrong network, open the portal and press <strong>Connect now</strong> on the right one, or send serial <code>l</code> to list and <code>1</code>–<code>4</code> to prefer an entry.</li>
+</ul>
+<h3 id="hold-to-forget">Hold-to-forget</h3>
+<p>Hold <strong>B1 for 10 seconds</strong>. You will see <code>Forgetting WiFi networks...</code> on serial; the device erases the list and restarts into setup mode. This is the recovery gesture if you no longer know the password or the network moved.</p>
+<hr />
+<h2 id="things-to-try-demonstration">Things to try (demonstration)</h2>
+<h3 id="1-wake-it-up-and-say-hello">1. Wake it up and say hello</h3>
+<p>Touch the pad once to wake the screen, then tap it slowly. The face cycles through all 24 expressions. Hold the pad for about 1.2 seconds: heart eyes, blush and a purr. Release and it returns to the previous face.</p>
+<h3 id="2-set-a-morning-alarm">2. Set a morning alarm</h3>
+<ol>
+<li>B1-tap to <strong>ALARM</strong>.</li>
+<li>Touch-tap the hour field until it reads the hour you want; touch-hold to move to minutes; touch-tap to set them.</li>
+<li>Touch-hold again to select the day preset; touch-tap to cycle Every day → Weekdays → Weekends.</li>
+<li>The slot switches itself on as soon as you change a field; <strong>B1 hold</strong> toggles it off or back on.</li>
+<li>When it rings, tap <strong>B1</strong> to snooze 9 minutes, or hold <strong>B1</strong> for 0.7 s to stop it.</li>
+</ol>
+<p>The alarm still rings with the buzzer muted or during quiet hours.</p>
+<h3 id="3-run-a-focus-session">3. Run a focus session</h3>
+<ol>
+<li>Go to <strong>FOCUS</strong>. Tap the touch pad to start 25 minutes.</li>
+<li>Tap again to pause; hold to reset.</li>
+<li>After the work phase it switches to a 5-minute break automatically.</li>
+<li>Every fourth completed session gives a 15-minute long break.</li>
+<li>Open the web studio to see the last seven days as bars and the session count.</li>
+</ol>
+<h3 id="4-use-it-as-a-kitchen-timer">4. Use it as a kitchen timer</h3>
+<ol>
+<li>Go to <strong>TIMER</strong>. Tap the touch pad until the preset is 10 minutes.</li>
+<li>Hold the touch pad to start.</li>
+<li>Tap to pause; hold to reset. B2 hold adds a minute if the pasta needs longer.</li>
+<li>At zero it flashes <strong>TIME UP</strong> and beeps.</li>
+</ol>
+<h3 id="5-draw-from-your-phone">5. Draw from your phone</h3>
+<ol>
+<li>Open <code>http://&lt;device-ip&gt;/</code>.</li>
+<li>In <strong>Draw</strong>, pick a brush and draw. The preview is the actual 128×64 canvas.</li>
+<li>Press <strong>Upload image…</strong> to turn a photo into a dithered black-and-white picture.</li>
+<li>Choose a slot and press <strong>Save here</strong> to keep it.</li>
+<li>On the device, go to <strong>CANVAS</strong>; tap the touch pad to cycle Draw → Text → animations.</li>
+</ol>
+<h3 id="6-check-the-weather-and-the-sky">6. Check the weather and the sky</h3>
+<p>Go to <strong>WEATHER</strong> for the current conditions and <strong>FORECAST</strong> for the next three days and the AQI. If you are somewhere else, open the web studio, type the city into <strong>Weather location</strong> and press <strong>Search</strong> — the device geocodes it and the header changes to that place. If rain is likely in the next three hours and rain alerts are on, the device shows a rain expression. At night the OLED dims earlier (20 s) because the API reports <code>is_day = false</code>, and the weather icon becomes a moon.</p>
+<h3 id="7-find-it-under-a-pile-of-paper">7. Find it under a pile of paper</h3>
+<p>Open the web studio and press <strong>Find my device</strong>. It beeps twice, shows a surprised face and jumps to the eyes page. (The alarm and the find beep are deliberately not silenced by quiet hours.)</p>
+<h3 id="8-play-a-round">8. Play a round</h3>
+<p>Go to the last page, <strong>GAME</strong>. Tap B1 to flap through the pipes. Your best score is kept across reboots. Hold B1 for 1.5 s to leave.</p>
+<h3 id="9-b1-only-tour-b2-not-needed">9. B1-only tour (B2 not needed)</h3>
+<p>Everything below also works with B1 alone, without touching B2:</p>
+<pre><code>tap → CLOCK → ALARM → CALENDAR → STOPWATCH → TIMER → FOCUS → WI-FI
+    → WEATHER → FORECAST → CANVAS → MOTION → SYSTEM → GAME → (wrap to EYES)
+double-tap → back one page (second press within 0.6 s; a slow tap is fine)
+triple-tap → settings (0.6 s between taps)
+hold 1 s → back to eyes (settings from the eyes page)
+hold 3 s → Wi-Fi portal
+hold 10 s → forget Wi-Fi
+</code></pre>
+<hr />
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3 id="display">Display</h3>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Screen stays black</td>
+<td>OLED on <strong>3V3</strong>, SDA on <strong>4</strong>, SCL on <strong>5</strong>, GND common. Try address <code>0x3D</code> (some modules). Run an I²C scanner.</td>
+</tr>
+<tr>
+<td>Garbled pixels / random resets</td>
+<td>Wires too long or loose; add GND returns, shorten SDA/SCL, keep 400 kHz or lower <code>I2C_CLOCK_HZ</code> to 100000.</td>
+</tr>
+<tr>
+<td>Display works but dim</td>
+<td>Brightness setting (settings menu or web slider); night auto-dim may be active.</td>
+</tr>
+<tr>
+<td>Text wraps or spills</td>
+<td>This firmware sets <code>setTextWrap(false)</code>; if you edit literals, keep them under 21 characters at size 1 and under 10 at size 2.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="motion">Motion</h3>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>No IMU found</code></td>
+<td><code>AD0</code> to GND, 3V3/GND, SDA/SCL. The firmware looks for <code>0x68</code>.</td>
+</tr>
+<tr>
+<td><code>MPU calibration failed</code></td>
+<td>Keep the device still on a flat surface; power-cycle and retry; check for a clone module with a shifted axis.</td>
+</tr>
+<tr>
+<td>Eyes do not follow tilt</td>
+<td>Motion page shows <code>NO SENSOR</code> or <code>READING...</code>; recalibrate with B2 hold, or check <code>mpuAvailable</code> on serial.</td>
+</tr>
+<tr>
+<td>Constant heart eyes</td>
+<td>The shake detector is firing. Recalibrate; the firmware measures the actual accel scale at boot to handle clone modules.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="buttons-and-touch">Buttons and touch</h3>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1 does nothing</td>
+<td>GPIO21 (pad <code>TX</code>) to GND, other leg to the pad; internal pull-up. With CDC off, GPIO20/21 belong to UART — enable <strong>USB CDC On Boot</strong>.</td>
+</tr>
+<tr>
+<td>B2 seems dead</td>
+<td>Both buttons are wired on this build: check GPIO20 to GND on diagonally opposite legs, and <strong>USB CDC On Boot</strong> enabled. If B2 is stuck shut at boot (plunger pinched/glued tight or switch pre-loaded), the firmware blocks B2 and the chord after 3 s until it is seen released — use the B1 double/triple/hold shortcuts meanwhile; B2 re-arms on its first release.</td>
+</tr>
+<tr>
+<td>Button hard to press / stuck down</td>
+<td>With the glue-free stack this usually means the plunger flange is pinched in the Ø8.8 guide bore or the switch is not seated fully on the shoulder ring. Open the cover, lift the plunger out, trim any stringing from the bore and lid hole, and press the switch in until the body stops on the ring. A 160 gf 6×6 switch is noticeably lighter. The tap window is 0.6 s, so a slow double-tap still works, and the web studio's <strong>Device</strong> card changes pages with one click.</td>
+</tr>
+<tr>
+<td>Touch always on</td>
+<td>TTP223 A/B pads may be bridged; leave them unsoldered. Check that <code>I/O</code> is on GPIO10, not 3V3.</td>
+</tr>
+<tr>
+<td>Touch never works</td>
+<td>TTP223 needs 3V3 and a common ground; output is active HIGH. If using a bare pad, set <code>TOUCH_IS_CAPACITIVE_PAD</code> to <code>1</code>.</td>
+</tr>
+<tr>
+<td>Button stuck at boot</td>
+<td>The firmware detects a pin held LOW for 12 s and leaves setup mode. Check for a solder bridge or a shorted switch.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sound">Sound</h3>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No sound</td>
+<td>Buzzer <code>I/O</code> on GPIO3, VCC 3V3, GND. Send <code>b</code> on serial to test.</td>
+</tr>
+<tr>
+<td>Buzzer on all the time</td>
+<td>Active-low vs active-high. Send <code>i</code> to invert, or change <code>buzzerActiveLow</code>.</td>
+</tr>
+<tr>
+<td>Too quiet</td>
+<td>Active buzzers are loud only at resonance; make sure the case hole is open.</td>
+</tr>
+<tr>
+<td>No beep at night</td>
+<td>Quiet hours (22:00–07:00) mute UI beeps; alarms and timers still sound.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="wi-fi-and-time">Wi-Fi and time</h3>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No hotspot visible</td>
+<td>It is 2.4 GHz only. Hold B1 3 s; the AP name is <code>CuteDeskAssistant</code>.</td>
+</tr>
+<tr>
+<td>Portal opens but scan is empty</td>
+<td>Wait a few seconds and reload; scanning takes ~4 s. Type the SSID manually if needed.</td>
+</tr>
+<tr>
+<td>Joins home but not phone hotspot</td>
+<td>Save the hotspot from the portal with <strong>Save &amp; restart</strong>, keep the phone awake, set the band to 2.4 GHz.</td>
+</tr>
+<tr>
+<td>Wrong network after boot</td>
+<td>The preferred entry is unreachable; it rotates through the list. Use <strong>Connect now</strong> on the right network.</td>
+</tr>
+<tr>
+<td><code>NO_AP_FOUND</code> for every network</td>
+<td>Old firmware bug fixed in this build; if seen, update. The boot path now clears the stale SSID and wraps through all entries.</td>
+</tr>
+<tr>
+<td>Clock wrong by hours</td>
+<td>Timezone setting. Default is IST. Change in settings or web; it commits immediately.</td>
+</tr>
+<tr>
+<td>Clock shows <code>NO TIME</code></td>
+<td>NTP needs internet. Connect Wi-Fi and wait; the clock is kept across resets once set.</td>
+</tr>
+<tr>
+<td>Weather says <code>NO WEATHER</code></td>
+<td>No internet, API outage, or the hard-coded location is wrong. Check <code>WEATHER_LAT</code>/<code>WEATHER_LON</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="upload-and-boot">Upload and boot</h3>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>partition 0 invalid magic number</code> boot loop</td>
+<td><strong>Flash Mode = DIO</strong>, not QIO.</td>
+</tr>
+<tr>
+<td>Upload cannot connect</td>
+<td>Hold BOOT, tap RST, release BOOT; lower upload speed; try another cable.</td>
+</tr>
+<tr>
+<td>OTA upload fails</td>
+<td>Use <code>min_spiffs</code> (or another OTA-capable scheme), upload a <code>.bin</code>, keep power stable.</td>
+</tr>
+<tr>
+<td>Board reboots when the buzzer sounds</td>
+<td>USB port or 3.3 V regulator sagging. Use a powered hub or a better cable; the buzzer is a pulsed load.</td>
+</tr>
+<tr>
+<td><code>Sketch too big</code></td>
+<td>Select <code>min_spiffs</code>; the app slot is 1.9 MB.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="serial-commands-and-api">Serial commands and API</h2>
+<h3 id="serial-115200">Serial (115200)</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>b</code></td>
+<td>Buzzer test</td>
+</tr>
+<tr>
+<td><code>i</code></td>
+<td>Invert buzzer trigger polarity</td>
+</tr>
+<tr>
+<td><code>m</code></td>
+<td>Mute / unmute the buzzer</td>
+</tr>
+<tr>
+<td><code>s</code></td>
+<td>Silence the buzzer now</td>
+</tr>
+<tr>
+<td><code>l</code></td>
+<td>List saved Wi-Fi networks</td>
+</tr>
+<tr>
+<td><code>1</code>–<code>4</code></td>
+<td>Prefer saved network 1–4 and reboot into it</td>
+</tr>
+</tbody>
+</table>
+<h3 id="http-endpoints">HTTP endpoints</h3>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/</code></td>
+<td>Web studio</td>
+</tr>
+<tr>
+<td><code>/api/state</code></td>
+<td>Page, mode, brightness, expression (index, name, auto, interval), Wi-Fi IP, heap, timer/focus/stopwatch state</td>
+</tr>
+<tr>
+<td><code>/api/status</code></td>
+<td>Dashboard status: IP, RSSI, heap, uptime, chip °C, reset reason, firmware version, weather place</td>
+</tr>
+<tr>
+<td><code>/api/page?i=N</code></td>
+<td>Jump to page N (0–13)</td>
+</tr>
+<tr>
+<td><code>/api/expression?i=N</code>, <code>?auto=0/1</code>, <code>?int=SEC</code></td>
+<td>Pick a face, toggle Auto, set the interval (0–120 s)</td>
+</tr>
+<tr>
+<td><code>/api/weather?city=NAME</code></td>
+<td>Geocode a city, save it and reload the forecast</td>
+</tr>
+<tr>
+<td><code>/api/restart</code></td>
+<td>Reboot the device</td>
+</tr>
+<tr>
+<td><code>/api/fb</code></td>
+<td>Current 1-bit framebuffer</td>
+</tr>
+<tr>
+<td><code>/api/slot?i=N</code>, <code>/api/save?i=N</code>, <code>/api/load?i=N</code></td>
+<td>Canvas slots</td>
+</tr>
+<tr>
+<td><code>/api/draw</code>, <code>/api/mode</code>, <code>/api/text</code>, <code>/api/anim</code></td>
+<td>Canvas drawing, mode, text, animation</td>
+</tr>
+<tr>
+<td><code>/api/bright</code>, <code>/api/settings</code></td>
+<td>Brightness and settings sync</td>
+</tr>
+<tr>
+<td><code>/api/stopwatch</code>, <code>/api/timer</code>, <code>/api/focus</code></td>
+<td>Desk tools</td>
+</tr>
+<tr>
+<td><code>/api/alarm</code>, <code>/api/alarmstop</code>, <code>/api/quiet</code>, <code>/api/tz</code></td>
+<td>Alarms, quiet hours, timezone</td>
+</tr>
+<tr>
+<td><code>/api/calendar</code>, <code>/api/night</code>, <code>/api/rain</code></td>
+<td>Event countdown and display toggles</td>
+</tr>
+<tr>
+<td><code>/api/find</code></td>
+<td>Find my device</td>
+</tr>
+<tr>
+<td><code>/api/ota</code></td>
+<td>Firmware upload (POST)</td>
+</tr>
+<tr>
+<td><code>/wifi</code></td>
+<td>Wi-Fi portal</td>
+</tr>
+<tr>
+<td><code>/api/wifi/scan</code></td>
+<td>Scan; returns saved list, networks, channel, encryption, attempt status/reason</td>
+</tr>
+<tr>
+<td><code>/api/wifi/connect?i=N</code>, <code>/api/wifi/del?i=N</code></td>
+<td>Prefer / remove a saved network</td>
+</tr>
+<tr>
+<td><code>/api/wifi/save?ssid=…&amp;pass=…</code></td>
+<td>Save and restart</td>
+</tr>
+<tr>
+<td><code>/api/wifi/forget</code></td>
+<td>Forget all networks</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="specifications">Specifications</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MCU</td>
+<td>ESP32-C3, 32-bit RISC-V, 160 MHz, 4 MB flash, 400 KB SRAM</td>
+</tr>
+<tr>
+<td>Wireless</td>
+<td>Wi-Fi 802.11 b/g/n, 2.4 GHz; Bluetooth LE 5</td>
+</tr>
+<tr>
+<td>Display</td>
+<td>SSD1306, 128×64, I²C, address <code>0x3C</code>, 400 kHz</td>
+</tr>
+<tr>
+<td>Motion</td>
+<td>MPU6050 / MPU6500, I²C <code>0x68</code>, polled at 25 Hz</td>
+</tr>
+<tr>
+<td>Inputs</td>
+<td>B1 GPIO21, B2 GPIO20, TTP223 GPIO10</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>Active buzzer on GPIO3 (active-low by default)</td>
+</tr>
+<tr>
+<td>Power</td>
+<td>5 V micro-USB; 3.3 V logic (the reference case is USB only)</td>
+</tr>
+<tr>
+<td>Enclosure</td>
+<td>ESP32_Desk_Case_C3, 57.3 × 51.3 × 42.1 mm, PLA/PETG, 4 × M3 × 12 mm screws</td>
+</tr>
+<tr>
+<td>Firmware</td>
+<td>v4.9, ~1.42 MB flash (72 %), ~52 KB RAM (16 %)</td>
+</tr>
+<tr>
+<td>Board</td>
+<td>ESP32-C3 CORE, 21 × 51 mm, 2 × 16 castellated header</td>
+</tr>
+<tr>
+<td>Pages</td>
+<td>14</td>
+</tr>
+<tr>
+<td>Expressions</td>
+<td>24, plus weather-driven faces and optional auto rotation (0–120 s)</td>
+</tr>
+<tr>
+<td>Saved Wi-Fi networks</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Alarm slots</td>
+<td>3, with snooze 9 min and a 1-minute auto-stop</td>
+</tr>
+<tr>
+<td>Canvas slots</td>
+<td>4 × 1 KB</td>
+</tr>
+<tr>
+<td>Weather</td>
+<td>Open-Meteo current + 3-day forecast + European AQI; 15-minute refresh; city search</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="customising">Customising</h2>
+<h3 id="change-the-weather-location">Change the weather location</h3>
+<p>Open the web studio and use <strong>Weather location</strong> — type a city, press <strong>Search</strong>. The device geocodes it, saves the latitude, longitude and name, and refetches. Nothing needs reflashing. To change the fallback used by a fresh board (and by <strong>Forget all</strong>), edit <code>sketch_nov26a.ino</code>:</p>
+<pre><code class="language-cpp">const float WEATHER_LAT = 12.9716;
+const float WEATHER_LON = 77.5946;
+...
+char weatherPlace[24] = &quot;Bengaluru&quot;;
+</code></pre>
+<p>The place name is drawn at text size 1 in the WEATHER header, so about 20 characters fit.</p>
+<h3 id="change-the-timezone-list">Change the timezone list</h3>
+<p>Edit <code>TZ_TABLE[]</code>:</p>
+<pre><code class="language-cpp">const TzEntry TZ_TABLE[] = {
+  { &quot;IST&quot;, &quot;IST-5:30&quot; },
+  { &quot;UTC&quot;, &quot;UTC0&quot; },
+  ...
+};
+</code></pre>
+<p>The second field is a POSIX TZ string with DST rules. Keep <code>tzIndex</code> in range; the settings menu cycles through the table.</p>
+<h3 id="change-the-face-personality">Change the face personality</h3>
+<p>The face is driven by tuning constants near the top of the sketch:</p>
+<pre><code class="language-cpp">const float SPRING_K = 220.0f;   // eye spring stiffness
+const float SPRING_C = 24.0f;    // damping
+const float TILT_TO_EYE_X = -0.52f;  // px per degree; negative on this build so the eyes follow the lean
+const float TILT_TO_EYE_Y = 0.40f;
+const unsigned long SLEEP_AFTER_MS = 60000UL;
+const unsigned long DIM_AFTER_MS = 180000UL;
+</code></pre>
+<p>The expressions live in <code>expressionNames[]</code> and the <code>Expression</code> enum, and each one is drawn by its own function — <code>drawNormalFace()</code>, <code>drawHappyFace()</code>, … <code>drawHopefulFace()</code> — with <code>drawCurrentExpression()</code> as the switch. Adding a face means three edits: the enum value, the name string and a <code>case</code> in <code>drawCurrentExpression()</code>. <code>isAnimatedFace()</code> decides which faces redraw every 40 ms (use it for anything that moves). The eyes are squircle style A: 40×44 px, radius 12, with a glossy pupil and the little <code>w</code> cat mouth; <code>drawLidOverEye()</code> makes the half-closed looks (bored, smug, grumpy) without drawing a new eye. Keep <code>display.setTextWrap(false)</code> and keep every centred literal inside 128 px.</p>
+<p>Auto rotation is <code>updateAutoExpression()</code>: it advances one face every <code>expressionIntervalSec</code> (0 = off) and only on the eyes page, never over a reaction or a blink. Weather still suggests a face through <code>weatherToExpression()</code> whenever the sky changes.</p>
+<h3 id="enable-the-battery-gauge">Enable the battery gauge</h3>
+<ol>
+<li>Solder a 100k/100k divider from the cell positive to GPIO0 (ADC), with the midpoint at GPIO0.</li>
+<li>Uncomment <code>#define ENABLE_BATTERY 1</code>.</li>
+<li>The SYSTEM page chip changes from RSSI to <code>BAT nn%</code>.</li>
+</ol>
+<p>Do not connect a Li-ion cell directly to 3V3. Use a proper charger/boost path and test it before closing the case. The reference <strong>ESP32_Desk_Case_C3</strong> enclosure is USB only and has no cell pocket, so a battery build needs a different case.</p>
+<h3 id="manual-pictures">Manual pictures</h3>
+<p>Every diagram and screen mockup used above is pre-rendered and stored in the <code>assets/</code> folder next to this manual, so nothing extra needs to be installed to read or print it. <code>manual.html</code> is the same text as one printable page (rebuild it with <code>python build_manual.py</code>); <code>../case_360/index.html</code> holds the 360° turntable, the base plate and the interior sections.</p>
+<hr />
+<p><em>Built for the ESP32-C3 CORE. Have fun, and keep the antenna clear.</em></p>
+</body>
+</html>

@@ -1,10 +1,10 @@
 # Cute Desk Assistant
 
-### Build, wiring and user manual - v4.5
+### Build, wiring and user manual - v4.9
 
 ![The 128×64 face, running on the device](assets/face_demo.gif)
 
-A tiny desk companion built from an **ESP32-C3 SuperMini**, a **128×64 OLED**, an **MPU6050/6500** motion sensor, a **touch pad**, **two buttons** and a **buzzer**. It shows a pair of expressive eyes that follow tilt, blink, sleep and react to being petted — and it also works as a clock, alarm, calendar, stopwatch, timer, Pomodoro focus timer, weather display, mini drawing canvas and a one-button game.
+A tiny desk companion built from an **ESP32-C3 CORE** board (21 × 51 mm, micro-USB), a **128×64 OLED**, an **MPU6050/6500** motion sensor, a **touch pad**, **two buttons** and a **buzzer**. It shows a pair of expressive eyes that follow tilt, blink, sleep and react to being petted — and it also works as a clock, alarm, calendar, stopwatch, timer, Pomodoro focus timer, weather display, mini drawing canvas and a one-button game.
 
 Everything is configured from the device or from the web studio on your phone/PC. No app, no cloud account, no Wi-Fi manager: the firmware talks to Open-Meteo for weather and to an NTP server for time.
 
@@ -35,14 +35,14 @@ Everything is configured from the device or from the web studio on your phone/PC
 
 If the device is already built and flashed:
 
-1. Plug in USB-C. The screen shows **CUTE DESK / ASSISTANT**, then **Calibrating / Keep still...** Put it flat and do not move it for a few seconds.
+1. Plug in the USB cable. The screen shows **CUTE DESK / ASSISTANT**, then **Calibrating / Keep still...** Put it flat and do not move it for a few seconds.
 2. Wait for **Ready!** and the eyes.
-3. Tap **B1** (the right-hand button, pad **TX / GPIO21**) to move to the next page.
+3. Tap **B1** (the right-hand button, **GPIO21**, header pin 8) to move to the next page.
 4. Double-tap **B1** to go back one page. Triple-tap **B1** for settings.
 5. Hold **B1 for 3 seconds** to start the Wi-Fi setup hotspot. Join **CuteDeskAssistant** with the password shown on the OLED, then open **http://192.168.4.1**.
 6. Once joined to your network, open the IP shown on the **WI-FI** page (for example `http://192.168.0.2`). The full web studio is there.
 
-> **One-button build:** the second button (B2, pad **RX / GPIO20**) is optional and is an open circuit on some sealed units. Every page and the settings menu are reachable with B1 alone. The B1-only gestures are marked **B1** below.
+> **Two-button build:** both buttons are fitted and working, including the second button (B2, **GPIO20**, header pin 9). On this unit both are the taller-stem 6×6 tactile type with the case plungers glued straight to the stems — electrically they are the same momentary switches to GND as before. B1's double/triple-tap shortcuts are kept as a redundant alternative, so every page and the settings menu are still reachable with B1 alone.
 
 ---
 
@@ -52,18 +52,18 @@ If the device is already built and flashed:
 
 | Part | Notes |
 |---|---|
-| **ESP32-C3 SuperMini** | 4 MB flash. The firmware is built for `esp32:esp32:esp32c3`. |
+| **ESP32-C3 CORE, contracted version** | 21 × 51 mm, micro-USB, 4 MB flash, native USB (no serial chip). Firmware is built for `esp32:esp32:esp32c3`. |
 | **SSD1306 OLED, 128×64, I²C** | 0.96" module, address `0x3C`. Some batches use `0x3D`; see troubleshooting. |
 | **MPU6050 or MPU6500** | GY-521 breakout is the common one. Address `0x68` when `AD0` is tied to GND. |
 | **TTP223 touch module** | Digital output, active HIGH. A bare capacitive pad can be used instead with a compile switch. |
-| **2 × momentary push buttons** | 6×6×5 mm through-hole tactile switches fit the case. Only one is strictly needed. |
+| **2 × momentary push buttons** | 6×6 mm tactile switches. The case sockets take 6×6×5 as designed; this unit uses the taller-stem type with the plungers glued directly to the stems (same wiring). Both are wired. |
 | **Active buzzer module** | 3.3 V, active-low trigger (the common 8550 PNP module). |
-| **USB-C cable and 5 V supply** | A data cable is needed for the first flash. |
+| **Micro-USB cable and 5 V supply** | A data cable is needed for the first flash. |
 | **Wire, solder, heat-shrink** | 30 AWG silicone wire is comfortable for the module pads. |
 
 ### Optional
 
-- The reference enclosure: the **ESP32_Desk_Case_C3**, 57.3 × 51.3 × 42.1 mm outside (54 × 48 × 42 mm inside), USB-C only. STLs are in the `ESP32_Desk_Case_C3/out/` folder.
+- The reference enclosure: the **ESP32_Desk_Case_C3**, 57.3 × 51.3 × 42.1 mm outside (54 × 48 × 42 mm inside), USB power only, with a 9 × 4 mm micro-USB opening. STLs are in the `ESP32_Desk_Case_C3/out/` folder.
 - A Li-ion cell + TP4056 charger + MT3608 boost module **only if you design a different enclosure**. The reference case has no room for a cell, and the battery gauge is compiled out by default (`// #define ENABLE_BATTERY 1`).
 - A 4-pin I²C header or JST connectors if you want to unplug the display/IMU.
 
@@ -75,25 +75,31 @@ Soldering iron with a fine tip, flux, side cutters, multimeter, thin double-side
 
 ## Wiring
 
-![Wiring card: every module pin and the board pad it goes to](assets/wiring.png)
+![Wiring card: every module pin and the board header pin it goes to](assets/wiring.png)
 
-![ESP32-C3 SuperMini pinout as used by this build](assets/pinout.png)
+![ESP32-C3 CORE header, 21 × 51 mm: the pins used by this build](assets/pinout.png)
 
 ### Pin map
 
-| Signal | ESP32-C3 pin | Board silk | Goes to |
-|---|---|---|---|
-| I²C SDA | GPIO4 | `4` (left row) | OLED `SDA`, MPU `SDA` |
-| I²C SCL | GPIO5 | `5` (right row) | OLED `SCL`, MPU `SCL` |
-| Touch input | GPIO10 | `10` (right row) | TTP223 `I/O` |
-| B1 — forward/action | GPIO21 | `TX` (right row) | One leg of B1; other leg to GND |
-| B2 — back (optional) | GPIO20 | `RX` (right row) | One leg of B2; other leg to GND |
-| Buzzer | GPIO3 | `3` (left row) | Buzzer module `I/O` |
-| 3.3 V | 3V3 | `3V3` | All module `VCC` |
-| Ground | GND | `GND` | All module `GND` |
-| 5 V | 5V | `5V` | USB VBUS — **not used by any module** |
+The CORE board has two 16-pin rows, numbered 1–16 (left) and 17–32 (right) in the diagram, which is drawn with the micro-USB at the bottom and the antenna at the top.
 
-> **GPIO20/21 are the hardware UART pins.** The build must have **USB CDC On Boot = Enabled**. Then `Serial` uses the USB port and GPIO20/21 are free for the buttons. If CDC is off, the buttons fight the serial console.
+> **Trust the silk names over the pin numbers.** The numbers follow the vendor's pinout table for this board, but silk print varies between batches (some say `GPIO21`, some `UART0_TX`). Before you solder, find the label printed next to the pad; the GPIO column below is what the firmware actually uses.
+
+| Signal | GPIO | Header pin | Silk / row | Goes to |
+|---|---|---|---|---|
+| I²C SDA | GPIO4 | 28 | `GPIO04`, right row | OLED `SDA`, MPU `SDA` |
+| I²C SCL | GPIO5 | 27 | `GPIO05`, right row | OLED `SCL`, MPU `SCL` |
+| Touch input | GPIO10 | 21 | `GPIO10`, right row | TTP223 `I/O` |
+| B1 — forward/action | GPIO21 | 8 | `UART0_TX`, left row | One leg of B1; other leg to GND |
+| B2 — back | GPIO20 | 9 | `UART0_RX`, left row | One leg of B2; other leg to GND |
+| Buzzer | GPIO3 | 20 | `GPIO03`, right row | Buzzer module `I/O` |
+| 3.3 V | 3V3 | 13, 18, 26 | `3.3V` | All module `VCC` |
+| Ground | GND | 1, 7, 14, 17, 25, 32 | `GND` | All module `GND` |
+| 5 V | 5V | 16, 31 | `5V` | USB VBUS — **not used by any module** |
+
+> **GPIO20/21 are the hardware UART0 pins**, brought out as pins 8 and 9. The build must have **USB CDC On Boot = Enabled**. Then `Serial` uses the native USB port (GPIO18/19) and GPIO20/21 are free for the buttons. If CDC is off, the buttons fight the serial console.
+
+> **Headers are optional.** The CORE board ships with the 2 × 16 headers loose. This case grips the plain PCB, so solder short pigtails to the castellated pads or fit the headers on the component side only. Pins under the board would hold it off the pocket floor.
 
 ### Module-by-module
 
@@ -135,8 +141,8 @@ Leave the **A** and **B** mode pads unsoldered. That gives a momentary, active-H
 
 | Button | Position (seen from the front) | One leg | Other leg |
 |---|---|---|---|
-| B1 (forward) | right button | `TX` / GPIO21 | GND |
-| B2 (back, optional) | left button | `RX` / GPIO20 | GND |
+| B1 (forward) | right button | `UART0_TX` / GPIO21, pin 8 | GND |
+| B2 (back) | left button | `UART0_RX` / GPIO20, pin 9 | GND |
 
 The firmware enables the internal pull-up, so no resistor is needed. Solder the **diagonally opposite** legs: the two legs on the same long side are internally joined and would read as permanently pressed.
 
@@ -153,11 +159,11 @@ The default is an **active-low** module: pulling the I/O pin LOW sounds it. If y
 ### Wiring rules
 
 1. **Every VCC goes to 3V3, never 5V.** The ESP32-C3 is not 5 V tolerant. The OLED, MPU and touch module are 3.3 V parts.
-2. **All grounds are one bus.** The board has a single GND pad on the left row; bring every module ground back to it.
-3. **Keep the antenna clear.** Do not run wires or place metal over the zig-zag antenna at the end of the board away from USB-C. The case holds that end with two small plastic fingers and leaves the space above it open.
+2. **All grounds are one bus.** The board has six GND pins (1, 7, 14, 17, 25, 32); bring every module ground back to the nearest one.
+3. **Keep the antenna clear.** Do not run wires or place metal over the zig-zag antenna at the end of the board away from the micro-USB socket. The case holds that end with two small plastic fingers and leaves the space above it open.
 4. **Twist SDA with GND and SCL with GND** if the wires are longer than about 10 cm. 400 kHz I²C is fast; long loose wires cause random display resets.
-5. **Check for solder bridges before powering.** The C3 SuperMini pads are close together. A 5V-to-3V3 bridge can kill the board.
-6. **Do not feed 5V into the 3V3 pad.** Power the board from USB-C, or from a proper 5V source into `5V`.
+5. **Check for solder bridges before powering.** The CORE pads are close together. A 5V-to-3V3 bridge can kill the board.
+6. **Do not feed 5V into the 3.3V pin.** Power the board from micro-USB, or from a proper 5 V source into `5V` (pins 16 or 31).
 
 ### Before you power on
 
@@ -174,7 +180,7 @@ The default is an **active-low** module: pulling the I/O pin LOW sounds it. If y
 ## Assembly
 
 The reference enclosure is the small **ESP32_Desk_Case_C3** printable case. It
-is USB-C powered and holds only the parts this firmware uses: the board, OLED,
+is USB powered and holds only the parts this firmware uses: the board, OLED,
 MPU6050, TTP223, two 6×6 switches and the buzzer module. The STL files live in
 the `ESP32_Desk_Case_C3/out/` folder.
 
@@ -185,11 +191,13 @@ the `ESP32_Desk_Case_C3/out/` folder.
 | File | Part | Size | Print |
 |---|---|---|---|
 | `cover_print.stl` | Shell (cover) | 57.3 × 51.3 × 42.1 mm | **Upside-down**, top face on the bed, no supports |
-| `base.stl` | Bottom plate with snap-in cradles | 53.5 × 47.5 × 3.8 mm | Flat, countersinks facing up |
+| `base.stl` | Bottom plate with snap-in cradles | 53.5 × 47.5 × 4.3 mm | Flat, countersinks facing up |
 | `buttons.stl` | Two captive plungers | 8.4 × 8.4 × 7.2 mm each | Flange on the bed, no supports |
 
 The inside envelope is 54 × 48 × 42 mm, with 1.6 mm walls, 1.6 mm top and a
-2.5 mm base plate. Print in PLA or PETG with a 0.4 mm nozzle and 0.2 mm layers,
+2.5 mm base plate. The 51 mm CORE board needs the full inside width, so it sits
+forward under the button towers; the MPU6050 moves to a second cradle behind
+it. Print in PLA or PETG with a 0.4 mm nozzle and 0.2 mm layers,
 3 perimeters, 4 top/bottom layers and 15–20 % gyroid infill.
 
 The cover is designed to print upside-down so the top face, button towers,
@@ -213,12 +221,15 @@ printer bridges poorly, add a small support **only** under the OLED window.
    the base plate; the channel has 0.6 mm clearance per side and 0.8 mm behind
    the PCB. The 4-pin header is at the bottom edge with the pins pointing back
    into the case. Check that the whole lit area is visible through the window.
-2. **Drop the ESP32-C3 into its base cradle**, USB-C end against the right wall.
-   Press down gently: the two spring fingers on the antenna end cam outward and
-   snap over the board edge. Plug in a cable and check that the opening lines
-   up. To remove the board, lift one finger tip with a fingernail.
-3. **Press the MPU6050 into its cradle** on the left of the base, X arrow
-   pointing to the front of the case; its two short-edge fingers snap over it.
+2. **Drop the ESP32-C3 CORE into its base cradle**, micro-USB end against the
+   right wall and the antenna at the left. It runs almost the full inside width,
+   forward under the button towers. Press down gently: the two spring fingers on
+   the antenna end cam outward and snap over the board edge. Plug in a cable and
+   check that the opening lines up. To remove the board, lift one finger tip with
+   a fingernail.
+3. **Press the MPU6050 into its cradle at the back of the base**, behind the
+   ESP32 board, with the X arrow pointing to the front. Its two short-edge
+   fingers snap over it.
 4. **Solder short pigtails** to the OLED, MPU, touch module, buttons and
    buzzer. Feed them through before closing anything up.
 5. **Stick the TTP223 into the pocket under the lid**, pad side up against the
@@ -257,22 +268,23 @@ Nothing on the button is glued:
 
 ### Inside layout
 
-![Dimensioned top view of the case: OLED at the front, buttons left and right of it, MPU on the left of the base, touch module in the middle, buzzer at the back, ESP32-C3 on the right with USB-C through the wall](assets/case_plan.png)
+![Dimensioned top view of the case: OLED at the front, buttons left and right of it, the 51 mm ESP32-C3 CORE across the middle under the buttons, MPU6050 behind it, touch module in the middle, buzzer at the back, micro-USB through the right wall](assets/case_plan.png)
 
 - **OLED** sits against the front wall behind the visor window, glass facing out.
 - **Buttons** are at the front of the top, left and right of the OLED: left = B2 (back), right = B1 (forward).
-- **MPU6050** snaps into the cradle on the left side of the base, X arrow to the front.
+- **ESP32-C3 CORE** snaps into the cradle across the middle of the base, micro-USB to the right; the socket exits the right wall through the 9.0 × 4.0 mm opening.
+- **MPU6050** snaps into the cradle at the back of the base, behind the board, X arrow to the front.
 - **TTP223** is taped under the heart in the lid.
-- **ESP32-C3** snaps into the cradle on the right; the USB-C socket exits the right wall through the 11.0 × 7.0 mm opening.
-- **Buzzer** hangs from the lid at the back, under the grille.
-- **Cooling vents** are in the front-centre of the base, between the button towers.
+- **Buzzer** hangs from the lid at the back, above the MPU, under the grille.
+- **Cooling vents** are in the narrow strip between the OLED channel and the front edge of the board.
 
 ### Fitting notes
 
 - The TTP223 works through the 1.0 mm lid. More than about 3 mm of plastic makes it sluggish; less can let the top flex and crack.
 - The OLED is held by side rails, back lips and top stops. It is not screwed in.
 - The OLED window is derived from the lit area (bottom of the lit rectangle 10 mm above the PCB bottom), so the bottom row of text is no longer hidden. The channel has 0.6 mm clearance per side.
-- The USB-C opening is a closed 11.0 × 7.0 mm rounded slot centred on the connector shell, with a 0.8 mm relief pocket on the inside face so the plug shoulder clears the wall. Do not pull the board back with the cable.
+- The USB opening is a closed 9.0 × 4.0 mm rounded slot centred on the connector shell, with a 0.8 mm relief pocket on the inside face so the plug shoulder clears the wall. It clears both the micro-USB shell on this board and a USB-C shell on the other 21 × 51 variant. Do not pull the board back with the cable.
+- The 51 mm board leaves only about 3 mm between the OLED channel and its front edge. Route the OLED pigtails sideways in that gap and keep the header pins from pressing on the board.
 - Do not cover the buzzer grille with tape; it becomes very quiet.
 - Support the OLED PCB at the corners, never press on the glass.
 
@@ -319,7 +331,7 @@ Open `sketch_nov26a.ino`. `matrix_ui.h` must sit in the same folder; Arduino wil
 | Upload Speed | 921600 (fall back to 115200 if uploads fail) |
 | Port | The COM port that appears when you plug the board in |
 
-> **Flash Mode must be DIO.** Most C3 SuperMini boards have DIO-only flash. With QIO the bootloader cannot read the partition table and the board reboot-loops with `partition 0 invalid magic number`.
+> **Flash Mode must be DIO.** C3 CORE boards have DIO-only flash. With QIO the bootloader cannot read the partition table and the board reboot-loops with `partition 0 invalid magic number`.
 
 > **Partition Scheme must have an OTA slot.** `min_spiffs` gives 1.9 MB per app slot and keeps web OTA working. `huge_app` also fits, but it has no second slot, so OTA is not available — USB flashing only.
 
@@ -338,7 +350,7 @@ If the upload cannot connect:
 2. Tap **RST**, then release **BOOT**.
 3. Upload again.
 
-If it still fails, lower the upload speed to **115200** and try a different USB-C cable. Many charge-only cables have no data lines.
+If it still fails, lower the upload speed to **115200** and try a different micro-USB cable. Many charge-only cables have no data lines.
 
 ### 5. Serial monitor
 
@@ -425,9 +437,9 @@ Every B1 click beeps on release and the page changes there and then — there is
 
 A tap acts the moment you release, so the beep and the page arrive together. The only visible cost of the 0.6 s window is that a double-tap shows the next page for a moment before snapping back to the previous one.
 
-### B2 — back button (GPIO20, optional)
+### B2 — back button (GPIO20)
 
-B2 is an open circuit on some sealed units, and a sticking or over-tight plunger can hold it shut. If the pin never goes high in the first 3 s after boot, the firmware treats B2 as absent: every page and the settings menu still work from B1 alone, and a B1 hold is never mistaken for the B1 + B2 chord. If it is fitted:
+Both buttons are fitted and working. A sticking or over-tight plunger can still hold B2 shut, so if the pin never goes high in the first 3 s after boot, the firmware blocks B2 and the B1 + B2 chord until B2 is seen released — a B1 hold is never mistaken for the chord, every page and the settings menu still work from B1 alone meanwhile, and that first release does not count as a tap. Gestures:
 
 | Gesture | What it does |
 |---|---|
@@ -471,12 +483,12 @@ The pages are in this order. B1 tap moves forward; B2 tap or B1 double-tap moves
 
 ### 1. EYES
 
-The face. Eyes follow the tilt of the device with spring physics and a little idle drift. It blinks at random, double-blinks occasionally, and switches expression behind a blink.
+The face. Eyes follow the tilt of the device with spring physics and a little idle drift: lean the device left and the eyes look left, lean it right and they look right — and the whole face (brows, mouth, cheeks) leans up to 6 px with them, so the head turns as well as glancing; sparkles, sweat drops and other accessories stay put. It blinks at random, double-blinks occasionally, and switches expression behind a blink.
 
 - **Touch tap** cycles the 24 expressions. A tap also takes the face out of Auto, so the one you stop on stays.
 - **Touch hold** pets it: heart eyes, blush, and a purr every 1.4 s.
 - **Shake** the device for a surprised/excited reaction.
-- **Tilt** it to make the pupils follow gravity.
+- **Tilt** it: the pupils follow the lean direction, clamped so they stay inside the eyes.
 - **Weather** drives the face too: clear day is Cool, clear night is Sleepy, partly cloudy is Happy, overcast is Normal, rain is Crying, fog is Bored, a thunderstorm or bitter cold is Anxious, snow is Excited, and a 40 °C afternoon is Sleepy. It only changes when the sky actually changes, and it leaves a face you picked by hand alone for a minute.
 - **Auto** in the web studio lets the face move on by itself. The interval starts at **0 s**, which means *weather only*: the face still follows the sky, but never cycles on its own. Set 5–120 s to have it wander through all 24 faces.
 - After 60 s without interaction it dozes off (sleepy eyes with floating Z's); the animation still runs at full rate. The OLED dims after 3 minutes (20 s at night if night auto-dim is on). Any touch or button wakes it.
@@ -585,7 +597,7 @@ A tiny one-button Flappy-style game. Three pipes, 22 px gap, 33 ms frame.
 
 - **Tap B1 or the touch pad** to flap. The first tap starts a run; a tap after game over starts again.
 - **Hold B1 or touch for 1.5 s** to leave the game and return to the eyes.
-- **B2 tap** pauses/resumes (if fitted); **B2 hold** starts a new run.
+- **B2 tap** pauses/resumes; **B2 hold** starts a new run.
 - Best score is stored in flash and shown on the game-over screen.
 
 > The game is deliberately the last page, so leaving it wraps back to the eyes.
@@ -631,6 +643,8 @@ The **Device** card is the remote control:
 - **Status line** — IP address, uptime, chip temperature, free heap, reset reason and firmware version.
 - **Restart** — reboots the assistant (asks first).
 - **Refresh weather** — forces a fetch now instead of waiting for the 15-minute timer.
+
+> **Web admin login:** Restart, firmware OTA and every Wi-Fi change (save/connect/remove/forget) ask for a browser login — username `admin`, password is the `WEB_PASS` value compiled into the sketch (default `admin` on this unit; change `WEB_PASS` in `sketch_nov26a.ino` and reflash to change it). Everything else in the web studio stays open.
 
 ### Face picker
 
@@ -682,7 +696,7 @@ Four 1 KB pictures in flash. Tap a slot to load it; **Save here** stores what th
 - **Display & alerts** — dim at night, rain alert
 - **Find my device** — double beep, surprised face, jumps to the eyes page
 - **Change WiFi network** — opens the Wi-Fi setup page (`/wifi`)
-- **Firmware update (OTA)** — upload a `.bin` built with an OTA-capable partition scheme
+- **Firmware update (OTA)** — upload a `.bin` built with an OTA-capable partition scheme (asks for the web admin login first)
 
 Every edit marks the panel **unsaved changes**. Press **Save** (or the card's button) before leaving; the page deliberately does not overwrite what you are typing.
 
@@ -697,7 +711,7 @@ Every edit marks the panel **unsaved changes**. Press **Save** (or the card's bu
 1. Hold **B1 for 3 seconds**. The **WI-FI** page shows `SETUP PORTAL`, the AP name and password.
 2. On your phone/PC, join **CuteDeskAssistant**. The password is `cute-` plus the last four hex digits of the chip MAC, for example `cute-3f2a`.
 3. Open **http://192.168.4.1**. The captive-portal DNS usually opens it automatically.
-4. Pick a network from the scan list (or type the SSID), enter the password, press **Save & restart**.
+4. Pick a network from the scan list (or type the SSID), enter the password, press **Save & restart**. Save/connect/remove/forget ask for the web admin login (username `admin`, password `WEB_PASS` — see the Device card note above).
 5. The device restarts, tries that network first, and falls through the other saved networks if it fails.
 
 The portal stays on for **5 minutes after the device connects**, then switches itself off. The AP+STA mode means the portal still works while the device is connected to your network.
@@ -777,9 +791,9 @@ Open the web studio and press **Find my device**. It beeps twice, shows a surpri
 
 Go to the last page, **GAME**. Tap B1 to flap through the pipes. Your best score is kept across reboots. Hold B1 for 1.5 s to leave.
 
-### 9. One-button tour
+### 9. B1-only tour (B2 not needed)
 
-With only B1:
+Everything below also works with B1 alone, without touching B2:
 
 ```
 tap → CLOCK → ALARM → CALENDAR → STOPWATCH → TIMER → FOCUS → WI-FI
@@ -818,7 +832,7 @@ hold 10 s → forget Wi-Fi
 | Symptom | Check |
 |---|---|
 | B1 does nothing | GPIO21 (pad `TX`) to GND, other leg to the pad; internal pull-up. With CDC off, GPIO20/21 belong to UART — enable **USB CDC On Boot**. |
-| B2 seems dead | It is an open circuit on some units. Use the B1 double/triple/hold fallbacks. If it is stuck shut (plunger pinched or switch pre-loaded), the firmware ignores it after 3 s at boot, so it cannot turn a long B1 press into "settings". |
+| B2 seems dead | Both buttons are wired on this build: check GPIO20 to GND on diagonally opposite legs, and **USB CDC On Boot** enabled. If B2 is stuck shut at boot (plunger pinched/glued tight or switch pre-loaded), the firmware blocks B2 and the chord after 3 s until it is seen released — use the B1 double/triple/hold shortcuts meanwhile; B2 re-arms on its first release. |
 | Button hard to press / stuck down | With the glue-free stack this usually means the plunger flange is pinched in the Ø8.8 guide bore or the switch is not seated fully on the shoulder ring. Open the cover, lift the plunger out, trim any stringing from the bore and lid hole, and press the switch in until the body stops on the ring. A 160 gf 6×6 switch is noticeably lighter. The tap window is 0.6 s, so a slow double-tap still works, and the web studio's **Device** card changes pages with one click. |
 | Touch always on | TTP223 A/B pads may be bridged; leave them unsoldered. Check that `I/O` is on GPIO10, not 3V3. |
 | Touch never works | TTP223 needs 3V3 and a common ground; output is active HIGH. If using a bare pad, set `TOUCH_IS_CAPACITIVE_PAD` to `1`. |
@@ -907,11 +921,12 @@ hold 10 s → forget Wi-Fi
 | Wireless | Wi-Fi 802.11 b/g/n, 2.4 GHz; Bluetooth LE 5 |
 | Display | SSD1306, 128×64, I²C, address `0x3C`, 400 kHz |
 | Motion | MPU6050 / MPU6500, I²C `0x68`, polled at 25 Hz |
-| Inputs | B1 GPIO21, B2 GPIO20 (optional), TTP223 GPIO10 |
+| Inputs | B1 GPIO21, B2 GPIO20, TTP223 GPIO10 |
 | Output | Active buzzer on GPIO3 (active-low by default) |
-| Power | 5 V USB-C; 3.3 V logic (the reference case is USB-C only) |
+| Power | 5 V micro-USB; 3.3 V logic (the reference case is USB only) |
 | Enclosure | ESP32_Desk_Case_C3, 57.3 × 51.3 × 42.1 mm, PLA/PETG, 4 × M3 × 12 mm screws |
-| Firmware | v4.5, ~1.42 MB flash (72 %), ~52 KB RAM (16 %) |
+| Firmware | v4.9, ~1.42 MB flash (72 %), ~52 KB RAM (16 %) |
+| Board | ESP32-C3 CORE, 21 × 51 mm, 2 × 16 castellated header |
 | Pages | 14 |
 | Expressions | 24, plus weather-driven faces and optional auto rotation (0–120 s) |
 | Saved Wi-Fi networks | 4 |
@@ -957,6 +972,8 @@ The face is driven by tuning constants near the top of the sketch:
 ```cpp
 const float SPRING_K = 220.0f;   // eye spring stiffness
 const float SPRING_C = 24.0f;    // damping
+const float TILT_TO_EYE_X = -0.52f;  // px per degree; negative on this build so the eyes follow the lean
+const float TILT_TO_EYE_Y = 0.40f;
 const unsigned long SLEEP_AFTER_MS = 60000UL;
 const unsigned long DIM_AFTER_MS = 180000UL;
 ```
@@ -971,12 +988,12 @@ Auto rotation is `updateAutoExpression()`: it advances one face every `expressio
 2. Uncomment `#define ENABLE_BATTERY 1`.
 3. The SYSTEM page chip changes from RSSI to `BAT nn%`.
 
-Do not connect a Li-ion cell directly to 3V3. Use a proper charger/boost path and test it before closing the case. The reference **ESP32_Desk_Case_C3** enclosure is USB-C only and has no cell pocket, so a battery build needs a different case.
+Do not connect a Li-ion cell directly to 3V3. Use a proper charger/boost path and test it before closing the case. The reference **ESP32_Desk_Case_C3** enclosure is USB only and has no cell pocket, so a battery build needs a different case.
 
 ### Manual pictures
 
-Every diagram and screen mockup used above is pre-rendered and stored in the `assets/` folder next to this manual, so nothing extra needs to be installed to read or print it.
+Every diagram and screen mockup used above is pre-rendered and stored in the `assets/` folder next to this manual, so nothing extra needs to be installed to read or print it. `manual.html` is the same text as one printable page (rebuild it with `python build_manual.py`); `../case_360/index.html` holds the 360° turntable, the base plate and the interior sections.
 
 ---
 
-*Built for the ESP32-C3 SuperMini. Have fun, and keep the antenna clear.*
+*Built for the ESP32-C3 CORE. Have fun, and keep the antenna clear.*
