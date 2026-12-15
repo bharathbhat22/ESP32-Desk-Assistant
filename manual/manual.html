@@ -606,13 +606,12 @@ printer bridges poorly, add a small support <strong>only</strong> under the OLED
 </ol>
 <p><code>WiFi</code>, <code>WebServer</code>, <code>ESPmDNS</code>, <code>Preferences</code>, <code>DNSServer</code> and <code>Update</code> come with the ESP32 core.</p>
 <h3 id="2-open-the-sketch">2. Open the sketch</h3>
-<p>The project is two files in one folder (plus an unused artwork header):</p>
-<pre><code>sketch_nov26a/
-├── sketch_nov26a.ino      ← main firmware
-├── matrix_ui.h            ← web studio, canvas, Wi-Fi portal
-└── portrait_bitmap.h      ← optional portrait artwork
+<p>The project is two files in one folder:</p>
+<pre><code>cute_esp32_assistant_v4/
+├── cute_esp32_assistant_v4.ino   ← main firmware
+└── matrix_ui.h                   ← web studio, canvas, Wi-Fi portal
 </code></pre>
-<p>Open <code>sketch_nov26a.ino</code>. <code>matrix_ui.h</code> must sit in the same folder; Arduino will not find it anywhere else.</p>
+<p>Open <code>cute_esp32_assistant_v4.ino</code>. <code>matrix_ui.h</code> must sit in the same folder; Arduino will not find it anywhere else.</p>
 <h3 id="3-board-settings">3. Board settings</h3>
 <table>
 <thead>

@@ -306,16 +306,15 @@ In Arduino IDE 2.x:
 
 ### 2. Open the sketch
 
-The project is two files in one folder (plus an unused artwork header):
+The project is two files in one folder:
 
 ```
-sketch_nov26a/
-├── sketch_nov26a.ino      ← main firmware
-├── matrix_ui.h            ← web studio, canvas, Wi-Fi portal
-└── portrait_bitmap.h      ← optional portrait artwork
+cute_esp32_assistant_v4/
+├── cute_esp32_assistant_v4.ino   ← main firmware
+└── matrix_ui.h                   ← web studio, canvas, Wi-Fi portal
 ```
 
-Open `sketch_nov26a.ino`. `matrix_ui.h` must sit in the same folder; Arduino will not find it anywhere else.
+Open `cute_esp32_assistant_v4.ino`. `matrix_ui.h` must sit in the same folder; Arduino will not find it anywhere else.
 
 ### 3. Board settings
 
