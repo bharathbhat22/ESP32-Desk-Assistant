@@ -165,7 +165,7 @@ open on your LAN.
 ```
 README.md
 firmware/
-  cute_esp32_assistant_v4/         Arduino sketch (firmware v4.9)
+  cute_esp32_assistant_v4/         Arduino sketch (firmware v4.10)
 case/
   stl/                             Printable case files (cover, base, plungers)
   esp32_desk_case_c3.py            Parametric case generator (CadQuery)

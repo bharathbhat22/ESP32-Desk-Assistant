@@ -62,6 +62,16 @@
    QUIET HOURS: 22:00-07:00 by default. UI beeps go silent, the alarm
    clock still rings. Toggle in the settings menu.
 
+   New in v4.10:
+     * The Flappy mini-game is replaced by a Dinosaur runner: tap to
+       jump the cacti, animated run cycle, scrolling ground and drifting
+       clouds. Difficulty ramps with score - speed rises 95 -> 305 px/s,
+       spawn gaps tighten, and double cactus clusters appear past 25 pts
+       (triples past 80), while the first obstacle is delayed so the
+       opening points are easy. Controls are unchanged (B1/touch = jump,
+       B2 tap = pause, B2 double/hold = restart, hold 1.5 s = leave) and
+       the best score is still kept in flash
+
    New in v4.9:
      * Security hardening of the web UI: the Wi-Fi credentials are no
        longer hardcoded (blank by default; networks are saved from the
@@ -232,7 +242,7 @@
 
 // Bumped whenever the visible feature set changes. Shown in /api/status and
 // on the web dashboard so it is obvious which build the device is running.
-#define FW_VERSION "4.9"
+#define FW_VERSION "4.10"
 
 // Web admin password for the sensitive routes in matrix_ui.h (restart,
 // OTA upload, Wi-Fi save/connect/delete/forget); the username is
@@ -814,20 +824,21 @@ void applyTimezone();
 void alarmDismiss();
 
 // =====================================================
-// MINI GAME STATE (one button: tap = flap)
+// MINI GAME STATE (one button: tap = jump) - dinosaur runner
 // =====================================================
 
-#define GAME_PIPES 3
 #define GAME_FRAME_MS 33UL
-#define GAME_BIRD_X 13
-#define GAME_PIPE_W 10
-#define GAME_GAP 22
 #define GAME_EXIT_HOLD_MS 1500UL   // hold this long on the game page to leave it
+#define GAME_GROUND_Y 54           // y of the ground line
+#define GAME_DINO_X 10             // left edge of the dino sprite
+#define GAME_DINO_TOP (GAME_GROUND_Y - 22)  // sprite top while grounded (feet at +22)
+#define GAME_OBSTACLES 4
 
-struct GamePipe {
-  int x;
-  int gapY;      // top edge of the gap
-  bool scored;
+struct GameObstacle {
+  float x;
+  uint8_t w;
+  uint8_t h;
+  bool active;
 };
 
 bool gameRunning = false;
@@ -836,12 +847,15 @@ bool gamePaused = false;
 bool gameExitHoldHandled = false;
 uint16_t gameScore = 0;
 uint16_t gameBest = 0;
-float gameBirdY = 30.0f;
-float gameBirdV = 0.0f;
+float gameDinoY = GAME_DINO_TOP;   // sprite top
+float gameDinoV = 0.0f;            // vertical velocity, px/s (+down)
+float gameDistance = 0.0f;         // px travelled this run (drives the score)
+float gameSpawnIn = 0.0f;          // seconds until the next obstacle
+float gameLegPx = 0.0f;            // leg-animation accumulator (px travelled)
 unsigned long gameLastStep = 0;
-GamePipe gamePipes[GAME_PIPES];
+GameObstacle gameObstacles[GAME_OBSTACLES];
 
-void gameFlap(unsigned long now);
+void gameJump(unsigned long now);
 void gameReset();
 
 // =====================================================
@@ -5059,13 +5073,44 @@ void drawFocusPage() {
 }
 
 // =====================================================
-// MINI GAME  (tap / press = flap, avoid the walls)
+// MINI GAME  (tap / press = jump over the cacti)
 // =====================================================
 
-void gameNewPipe(int i, int x) {
-  gamePipes[i].x = x;
-  gamePipes[i].gapY = 6 + (int)(esp_random() % 30);   // 6 .. 35
-  gamePipes[i].scored = false;
+// Scroll speed rises with the score: gentle at first, frantic later.
+float gameSpeed() {
+  float bonus = gameScore * 1.1f;          // +1.1 px/s per point
+  if (bonus > 210.0f) bonus = 210.0f;
+  return 95.0f + bonus;                    // 95 -> 305 px/s
+}
+
+// Seconds between obstacle spawns: wide gaps early, tighter later
+// (but never tighter than a jump can clear and land from).
+float gameNextGapSec() {
+  float base = 1.55f - gameScore * 0.006f;
+  if (base < 0.78f) base = 0.78f;
+  return base * (0.85f + (esp_random() % 45) / 100.0f);   // x0.85 .. 1.29
+}
+
+void gameSpawnObstacle() {
+  for (int i = 0; i < GAME_OBSTACLES; i++) {
+    if (gameObstacles[i].active) continue;
+
+    unsigned roll = esp_random() % 100;
+    if (gameScore > 80 && roll < 22) {        // triple cluster, late game
+      gameObstacles[i].w = 19;
+      gameObstacles[i].h = 20;
+    } else if (gameScore > 25 && roll < 50) { // double cluster, mid game
+      gameObstacles[i].w = 13;
+      gameObstacles[i].h = 18;
+    } else {                                  // single cactus (early game filler)
+      gameObstacles[i].w = 7;
+      gameObstacles[i].h = 15;
+    }
+
+    gameObstacles[i].x = SCREEN_WIDTH + 8;
+    gameObstacles[i].active = true;
+    return;
+  }
 }
 
 void gameReset() {
@@ -5073,10 +5118,13 @@ void gameReset() {
   gameOver = false;
   gamePaused = false;
   gameScore = 0;
-  gameBirdY = 30.0f;
-  gameBirdV = 0.0f;
+  gameDinoY = GAME_DINO_TOP;
+  gameDinoV = 0.0f;
+  gameDistance = 0.0f;
+  gameLegPx = 0.0f;
+  gameSpawnIn = 1.4f;   // breathing room before the first cactus
 
-  for (int i = 0; i < GAME_PIPES; i++) gameNewPipe(i, 150 + i * 64);
+  for (int i = 0; i < GAME_OBSTACLES; i++) gameObstacles[i].active = false;
 
   screenDirty = true;
 }
@@ -5084,15 +5132,14 @@ void gameReset() {
 void gameStart(unsigned long now) {
   gameReset();
   gameRunning = true;
-  gameBirdV = -2.0f;
   gameLastStep = now;
   screenDirty = true;
 }
 
-void gameFlap(unsigned long now) {
+void gameJump(unsigned long now) {
   registerActivity(now);
 
-  if (gamePaused) {             // first flap also resumes
+  if (gamePaused) {             // first jump press also resumes
     gamePaused = false;
     gameLastStep = now;
     screenDirty = true;
@@ -5101,10 +5148,12 @@ void gameFlap(unsigned long now) {
   if (!gameRunning) {           // ready screen or game over: start again
     gameStart(now);
     requestExpression(SURPRISED_EYES);
-    return;
   }
 
-  gameBirdV = -2.4f;
+  if (gameDinoY >= GAME_DINO_TOP - 0.5f) {   // grounded only: no double jump
+    gameDinoV = -175.0f;
+    screenDirty = true;
+  }
 }
 
 // B2 tap on the game page: pause / resume.
@@ -5128,45 +5177,58 @@ void updateGame(unsigned long now) {
   if (elapsed(now, gameLastStep) < GAME_FRAME_MS) return;
 
   unsigned long steps = elapsed(now, gameLastStep) / GAME_FRAME_MS;
-  if (steps > 3) steps = 3;      // never tunnel through a wall after a stall
+  if (steps > 3) steps = 3;      // never tunnel through a cactus after a stall
   gameLastStep = now;
+  const float dt = GAME_FRAME_MS / 1000.0f;
 
   for (unsigned long s = 0; s < steps; s++) {
-    gameBirdV += 0.35f;
-    if (gameBirdV > 3.2f) gameBirdV = 3.2f;
-    gameBirdY += gameBirdV;
+    float speed = gameSpeed();
+    gameDistance += speed * dt;
+    gameLegPx += speed * dt;
 
-    for (int i = 0; i < GAME_PIPES; i++) {
-      gamePipes[i].x -= 1;
-
-      if (!gamePipes[i].scored && gamePipes[i].x + GAME_PIPE_W < GAME_BIRD_X) {
-        gamePipes[i].scored = true;
-        gameScore++;
-
-        if (gameScore > gameBest) {
-          gameBest = gameScore;
-          if ((gameBest % 5) == 0) focusSaveStats();   // don't wear out flash
-        }
-      }
-
-      if (gamePipes[i].x < -GAME_PIPE_W) {
-        int rightmost = 130;
-        for (int j = 0; j < GAME_PIPES; j++) {
-          if (gamePipes[j].x > rightmost) rightmost = gamePipes[j].x;
-        }
-        gameNewPipe(i, rightmost + 64);
+    uint16_t newScore = (uint16_t)(gameDistance / 30.0f);
+    if (newScore > gameScore) {
+      gameScore = newScore;
+      if (gameScore > gameBest) {
+        gameBest = gameScore;
+        if ((gameBest % 5) == 0) focusSaveStats();   // don't wear out flash
       }
     }
 
-    bool hit = (gameBirdY < 0.0f || gameBirdY > 59.0f);
-
-    for (int i = 0; i < GAME_PIPES && !hit; i++) {
-      int px = gamePipes[i].x;
-      int gy = gamePipes[i].gapY;
-
-      if (px < GAME_BIRD_X + 7 && px + GAME_PIPE_W > GAME_BIRD_X) {
-        if (gameBirdY < gy || gameBirdY + 5.0f > gy + GAME_GAP) hit = true;
+    // Jump arc: gravity 640 px/s^2, launch -175 px/s => ~24 px high, ~0.55 s airtime
+    if (gameDinoY < GAME_DINO_TOP - 0.5f || gameDinoV < 0.0f) {
+      gameDinoV += 640.0f * dt;
+      gameDinoY += gameDinoV * dt;
+      if (gameDinoY >= GAME_DINO_TOP) {
+        gameDinoY = GAME_DINO_TOP;
+        gameDinoV = 0.0f;
       }
+    }
+
+    gameSpawnIn -= dt;
+    if (gameSpawnIn <= 0.0f) {
+      gameSpawnObstacle();
+      gameSpawnIn = gameNextGapSec();
+    }
+
+    // Move obstacles; collision against a hitbox shrunk inside both sprites
+    const int dX0 = GAME_DINO_X + 3, dX1 = GAME_DINO_X + 16;
+    const int dY0 = (int)gameDinoY + 4, dY1 = (int)gameDinoY + 21;
+    bool hit = false;
+
+    for (int i = 0; i < GAME_OBSTACLES; i++) {
+      if (!gameObstacles[i].active) continue;
+      gameObstacles[i].x -= speed * dt;
+
+      if (gameObstacles[i].x + gameObstacles[i].w < 0) {
+        gameObstacles[i].active = false;
+        continue;
+      }
+
+      int oX0 = (int)gameObstacles[i].x + 2;
+      int oX1 = (int)gameObstacles[i].x + gameObstacles[i].w - 2;
+      int oY0 = GAME_GROUND_Y - gameObstacles[i].h;
+      if (dX0 < oX1 && dX1 > oX0 && dY0 < GAME_GROUND_Y && dY1 > oY0) hit = true;
     }
 
     if (hit) {
@@ -5186,42 +5248,98 @@ void updateGame(unsigned long now) {
 void drawGamePage() {
   display.clearDisplay();
 
-  if (gameOver) {
-    drawCenteredText("GAME OVER", 0, 2);
-
-    char s[20];
-    snprintf(s, sizeof(s), "SCORE %u", (unsigned)gameScore);
-    drawCenteredText(s, 18, 2);
-
-    snprintf(s, sizeof(s), "BEST %u", (unsigned)gameBest);
-    drawCenteredText(s, 36);
-
-    drawCenteredText("TAP TO PLAY AGAIN", 46);
-    drawCenteredText("TAP RESTART HOLD EXIT", 56);
-    finishRender();
-    return;
+  // Drifting clouds (slow parallax against the run speed)
+  for (int i = 0; i < 2; i++) {
+    float cx = 150.0f - fmodf(gameDistance * 0.25f + i * 85.0f, 175.0f);
+    int ix = (int)cx;
+    int iy = 7 + i * 6;
+    if (ix > -16) {
+      display.fillCircle(ix, iy, 4, SSD1306_WHITE);
+      display.fillCircle(ix + 5, iy + 1, 3, SSD1306_WHITE);
+      display.fillCircle(ix - 5, iy + 1, 3, SSD1306_WHITE);
+    }
   }
 
-  if (!gameRunning) {
-    drawCenteredText("TAP = FLAP", 14, 2);
-    drawCenteredText("Keep the dot between", 36);
-    drawCenteredText("HOLD = EXIT", 52);
-    finishRender();
-    return;
+  // Ground line, moving dashes and pebbles
+  display.drawFastHLine(0, GAME_GROUND_Y, SCREEN_WIDTH, SSD1306_WHITE);
+  float dashOff = fmodf(gameDistance, 12.0f);
+  for (float x = -dashOff; x < SCREEN_WIDTH; x += 12.0f) {
+    display.fillRect((int)x, GAME_GROUND_Y + 3, 5, 1, SSD1306_WHITE);
+  }
+  float pebOff = fmodf(gameDistance, 37.0f);
+  for (float x = -pebOff; x < SCREEN_WIDTH; x += 37.0f) {
+    int seg = (int)((gameDistance + x) / 37.0f);
+    int px = (int)x + ((seg * 5) % 9);
+    int py = GAME_GROUND_Y + 2 + ((seg * 7) % 4);
+    display.fillRect(px, py, 3, 1, SSD1306_WHITE);
   }
 
-  for (int i = 0; i < GAME_PIPES; i++) {
-    int px = gamePipes[i].x;
-    int gy = gamePipes[i].gapY;
+  // Cacti
+  for (int i = 0; i < GAME_OBSTACLES; i++) {
+    if (!gameObstacles[i].active) continue;
+    int ox = (int)gameObstacles[i].x;
+    int ow = gameObstacles[i].w;
+    int oh = gameObstacles[i].h;
+    if (ox > SCREEN_WIDTH || ox + ow < 0) continue;
 
-    if (px > SCREEN_WIDTH || px + GAME_PIPE_W < 0) continue;
-
-    display.fillRect(px, 0, GAME_PIPE_W, gy, SSD1306_WHITE);
-    display.fillRect(px, gy + GAME_GAP, GAME_PIPE_W,
-                     SCREEN_HEIGHT - (gy + GAME_GAP), SSD1306_WHITE);
+    int cols = (ow >= 19) ? 3 : (ow >= 13) ? 2 : 1;
+    int clusterW = cols * 5 + (cols - 1) * 2;
+    int startX = ox + (ow - clusterW) / 2;
+    for (int c = 0; c < cols; c++) {
+      int colH = oh;
+      if (cols == 3 && c != 1) colH = oh - 3;
+      if (cols == 2 && c == 1) colH = oh - 2;
+      display.fillRoundRect(startX + c * 7, GAME_GROUND_Y - colH, 5, colH, 2,
+                            SSD1306_WHITE);
+    }
   }
 
-  display.fillRect(GAME_BIRD_X, (int)gameBirdY, 7, 5, SSD1306_WHITE);
+  // The dino: tail, body, head, tiny arm, eye, and a 2-frame run cycle
+  {
+    int dy = iround(gameDinoY);
+    int dx = GAME_DINO_X;
+    bool airborne = gameDinoY < GAME_DINO_TOP - 0.5f;
+    bool frame = ((int)(gameLegPx / 6.0f) % 2) != 0;
+
+    display.fillRect(dx - 2, dy + 9, 4, 4, SSD1306_WHITE);          // tail tip
+    display.fillRect(dx + 1, dy + 8, 4, 6, SSD1306_WHITE);          // tail base
+    display.fillRoundRect(dx + 3, dy + 7, 13, 11, 3, SSD1306_WHITE);  // body
+    display.fillRoundRect(dx + 10, dy, 9, 9, 2, SSD1306_WHITE);     // head/snout
+    display.fillRect(dx + 13, dy + 12, 4, 2, SSD1306_WHITE);        // tiny arm
+    display.fillRect(dx + 15, dy + 3, 2, 2, SSD1306_BLACK);         // eye
+
+    if (airborne) {                                                  // legs tucked
+      display.fillRect(dx + 5, dy + 17, 3, 4, SSD1306_WHITE);
+      display.fillRect(dx + 11, dy + 17, 3, 4, SSD1306_WHITE);
+    } else if (frame) {
+      display.fillRect(dx + 11, dy + 16, 3, 6, SSD1306_WHITE);
+      display.fillRect(dx + 11, dy + 20, 5, 2, SSD1306_WHITE);
+      display.fillRect(dx + 5, dy + 16, 3, 4, SSD1306_WHITE);
+    } else {
+      display.fillRect(dx + 5, dy + 16, 3, 6, SSD1306_WHITE);
+      display.fillRect(dx + 5, dy + 20, 5, 2, SSD1306_WHITE);
+      display.fillRect(dx + 11, dy + 16, 3, 4, SSD1306_WHITE);
+    }
+  }
+
+  // HUD: best (left), score (right, zero-padded like the original)
+  char s[16];
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  if (gameBest > 0) {
+    snprintf(s, sizeof(s), "HI %u", (unsigned)gameBest);
+    display.setCursor(2, 2);
+    display.print(s);
+  }
+  snprintf(s, sizeof(s), "%05u", (unsigned)gameScore);
+  display.setCursor(SCREEN_WIDTH - 31, 2);
+  display.print(s);
+
+  if (!gameRunning && !gameOver) {
+    drawCenteredText("DINO RUN", 4, 2);
+    drawCenteredText("TAP TO JUMP", 32);
+    drawCenteredText("HOLD TO EXIT", 44);
+  }
 
   if (gamePaused) {
     display.fillRoundRect(33, 24, 62, 16, 4, SSD1306_WHITE);
@@ -5232,13 +5350,26 @@ void drawGamePage() {
     display.setTextColor(SSD1306_WHITE);
   }
 
-  char s[12];
-  snprintf(s, sizeof(s), "%u", (unsigned)gameScore);
-  display.setTextSize(1);
-  display.setTextColor(SSD1306_BLACK, SSD1306_WHITE);
-  display.setCursor(2, 2);
-  display.print(s);
-  display.setTextColor(SSD1306_WHITE);
+  if (gameOver) {
+    display.fillRoundRect(22, 8, 84, 40, 4, SSD1306_WHITE);
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_BLACK);
+
+    snprintf(s, sizeof(s), "GAME OVER");
+    display.setCursor(64 - textWidth(s, 1) / 2, 12);
+    display.print(s);
+    snprintf(s, sizeof(s), "SCORE %05u", (unsigned)gameScore);
+    display.setCursor(64 - textWidth(s, 1) / 2, 22);
+    display.print(s);
+    snprintf(s, sizeof(s), "BEST %05u", (unsigned)gameBest);
+    display.setCursor(64 - textWidth(s, 1) / 2, 32);
+    display.print(s);
+    snprintf(s, sizeof(s), "TAP TO RETRY");
+    display.setCursor(64 - textWidth(s, 1) / 2, 42);
+    display.print(s);
+
+    display.setTextColor(SSD1306_WHITE);
+  }
 
   finishRender();
 }
@@ -6099,9 +6230,9 @@ void handleTouch(unsigned long now) {
         return;
       }
 
-      // The game eats the touch: one tap = one flap
+      // The game eats the touch: one tap = one jump
       if (currentPage == GAME_PAGE) {
-        gameFlap(now);
+        gameJump(now);
         touchSuppressed = true;
         return;
       }
@@ -6193,7 +6324,7 @@ void handleTouch(unsigned long now) {
 
   // ----- hold while the finger stays down -----
 
-  // On the game page a tap flaps and a long hold leaves the game.
+  // On the game page a tap jumps and a long hold leaves the game.
   // Nothing else on that page uses the touch, so consume it here.
   if (currentPage == GAME_PAGE) {
     if (stableTouch && touchPressSeen && !touchHoldHandled &&
@@ -6699,9 +6830,9 @@ void handleButton(unsigned long now) {
       wokeScreenOnPress = false;
     }
 
-    // On the game page every press is a flap, never a page change
+    // On the game page every press is a jump, never a page change
     if (currentPage == GAME_PAGE) {
-      gameFlap(now);
+      gameJump(now);
       wokeScreenOnPress = true;        // swallow the release
     }
   }
@@ -6718,7 +6849,7 @@ void handleButton(unsigned long now) {
   }
 
   // While the game is on screen the button belongs to the game.
-  // A press flaps; holding GAME_EXIT_HOLD_MS leaves the game.
+  // A press jumps; holding GAME_EXIT_HOLD_MS leaves the game.
   if (currentPage == GAME_PAGE) {
     if (buttonArmed && !stableButton && !gameExitHoldHandled &&
         elapsed(now, buttonDownAt) >= GAME_EXIT_HOLD_MS) {

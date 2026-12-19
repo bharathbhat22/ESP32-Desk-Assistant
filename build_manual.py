@@ -156,10 +156,10 @@ def main():
     )
     body = add_ids(md.convert(text))
 
-    title = "Cute Desk Assistant - manual v4.9"
+    title = "Cute Desk Assistant - manual v4.10"
     first = re.search(r"^#\s+(.+)$", text, re.M)
     if first:
-        title = first.group(1).strip() + " - manual v4.9"
+        title = first.group(1).strip() + " - manual v4.10"
 
     html = f"""<!DOCTYPE html>
 <html lang="en">

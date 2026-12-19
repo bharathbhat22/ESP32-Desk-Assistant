@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cute Desk Assistant - manual v4.9</title>
+<title>Cute Desk Assistant - manual v4.10</title>
 <style>
 :root {
   --ink: #1d2430;
@@ -128,7 +128,7 @@ tbody tr:nth-child(even) td { background: #fbfcfe; }
 </head>
 <body>
 <h1 id="cute-desk-assistant">Cute Desk Assistant</h1>
-<h3 id="build-wiring-and-user-manual-v49">Build, wiring and user manual - v4.9</h3>
+<h3 id="build-wiring-and-user-manual-v410">Build, wiring and user manual - v4.10</h3>
 <p><img alt="The 128×64 face, running on the device" src="assets/face_demo.gif" /></p>
 <p>A tiny desk companion built from an <strong>ESP32-C3 CORE</strong> board (21 × 51 mm, micro-USB), a <strong>128×64 OLED</strong>, an <strong>MPU6050/6500</strong> motion sensor, a <strong>touch pad</strong>, <strong>two buttons</strong> and a <strong>buzzer</strong>. It shows a pair of expressive eyes that follow tilt, blink, sleep and react to being petted — and it also works as a clock, alarm, calendar, stopwatch, timer, Pomodoro focus timer, weather display, mini drawing canvas and a one-button game.</p>
 <p>Everything is configured from the device or from the web studio on your phone/PC. No app, no cloud account, no Wi-Fi manager: the firmware talks to Open-Meteo for weather and to an NTP server for time.</p>
@@ -758,7 +758,7 @@ RSSI: -35
 </tr>
 </tbody>
 </table>
-<p>On the game page the button belongs to the game: a tap flaps, and a 1.5 s hold exits. You cannot page through while playing.</p>
+<p>On the game page the button belongs to the game: a tap jumps, and a 1.5 s hold exits. You cannot page through while playing.</p>
 <p>Every B1 click beeps on release and the page changes there and then — there is no waiting for the double-tap window to close. If a second press follows within 0.6 s, the firmware treats it as "back": it snaps to the page before the one you started from, without a second wipe. The window is deliberately long, because a stiff case button or a sticky plunger often needs 300-400 ms between clicks.</p>
 <h4 id="response-timings">Response timings</h4>
 <table>
@@ -1067,11 +1067,11 @@ RSSI: -35
 <p>Four cards: free heap, minimum free heap, uptime and <strong>CHIP</strong> — the ESP32's on-die temperature sensor, not room temperature. Handy for spotting a warm enclosure or a busy loop. The top-right chip is RSSI, or <code>NO WIFI</code>.</p>
 <p>Free heap should stay well above ~100 KB. The chip figure is normally 40–60 °C on a desk and climbs a few degrees while the radio is busy; anything near 80 °C means the case is too closed.</p>
 <h3 id="14-game">14. GAME</h3>
-<p>A tiny one-button Flappy-style game. Three pipes, 22 px gap, 33 ms frame.</p>
+<p>A tiny one-button dinosaur runner: jump the cacti and see how far you get. The first obstacle is delayed and the opening speed is gentle, so the first few points are easy — then the speed climbs (95 → 305 px/s), the gaps between cacti tighten, double clusters appear from 25 points and triple clusters from 80.</p>
 <ul>
-<li><strong>Tap B1 or the touch pad</strong> to flap. The first tap starts a run; a tap after game over starts again.</li>
+<li><strong>Tap B1 or the touch pad</strong> to jump. The first tap starts a run (with a hop); a tap after game over starts again.</li>
 <li><strong>Hold B1 or touch for 1.5 s</strong> to leave the game and return to the eyes.</li>
-<li><strong>B2 tap</strong> pauses/resumes; <strong>B2 hold</strong> starts a new run.</li>
+<li><strong>B2 tap</strong> pauses/resumes; <strong>B2 double-tap or hold</strong> starts a new run.</li>
 <li>Best score is stored in flash and shown on the game-over screen.</li>
 </ul>
 <blockquote>
@@ -1274,7 +1274,7 @@ RSSI: -35
 <h3 id="7-find-it-under-a-pile-of-paper">7. Find it under a pile of paper</h3>
 <p>Open the web studio and press <strong>Find my device</strong>. It beeps twice, shows a surprised face and jumps to the eyes page. (The alarm and the find beep are deliberately not silenced by quiet hours.)</p>
 <h3 id="8-play-a-round">8. Play a round</h3>
-<p>Go to the last page, <strong>GAME</strong>. Tap B1 to flap through the pipes. Your best score is kept across reboots. Hold B1 for 1.5 s to leave.</p>
+<p>Go to the last page, <strong>GAME</strong>. Tap B1 to jump the cacti in the dinosaur runner — it starts slow and speeds up as your score climbs. Your best score is kept across reboots. Hold B1 for 1.5 s to leave.</p>
 <h3 id="9-b1-only-tour-b2-not-needed">9. B1-only tour (B2 not needed)</h3>
 <p>Everything below also works with B1 alone, without touching B2:</p>
 <pre><code>tap → CLOCK → ALARM → CALENDAR → STOPWATCH → TIMER → FOCUS → WI-FI
@@ -1653,7 +1653,7 @@ hold 10 s → forget Wi-Fi
 </tr>
 <tr>
 <td>Firmware</td>
-<td>v4.9, ~1.42 MB flash (72 %), ~52 KB RAM (16 %)</td>
+<td>v4.10, ~1.43 MB flash (72 %), ~52 KB RAM (16 %)</td>
 </tr>
 <tr>
 <td>Board</td>

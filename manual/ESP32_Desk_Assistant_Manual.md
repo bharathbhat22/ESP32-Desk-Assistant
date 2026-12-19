@@ -1,6 +1,6 @@
 # Cute Desk Assistant
 
-### Build, wiring and user manual - v4.9
+### Build, wiring and user manual - v4.10
 
 ![The 128×64 face, running on the device](assets/face_demo.gif)
 
@@ -412,7 +412,7 @@ If no saved network answers, the device opens the **CuteDeskAssistant** hotspot 
 | **Tap while the alarm rings** | Snooze for 9 minutes |
 | **Hold 0.7 s while the alarm rings** | Stop the alarm for good |
 
-On the game page the button belongs to the game: a tap flaps, and a 1.5 s hold exits. You cannot page through while playing.
+On the game page the button belongs to the game: a tap jumps, and a 1.5 s hold exits. You cannot page through while playing.
 
 Every B1 click beeps on release and the page changes there and then — there is no waiting for the double-tap window to close. If a second press follows within 0.6 s, the firmware treats it as "back": it snaps to the page before the one you started from, without a second wipe. The window is deliberately long, because a stiff case button or a sticky plunger often needs 300-400 ms between clicks.
 
@@ -592,11 +592,11 @@ Free heap should stay well above ~100 KB. The chip figure is normally 40–60 °
 
 ### 14. GAME
 
-A tiny one-button Flappy-style game. Three pipes, 22 px gap, 33 ms frame.
+A tiny one-button dinosaur runner: jump the cacti and see how far you get. The first obstacle is delayed and the opening speed is gentle, so the first few points are easy — then the speed climbs (95 → 305 px/s), the gaps between cacti tighten, double clusters appear from 25 points and triple clusters from 80.
 
-- **Tap B1 or the touch pad** to flap. The first tap starts a run; a tap after game over starts again.
+- **Tap B1 or the touch pad** to jump. The first tap starts a run (with a hop); a tap after game over starts again.
 - **Hold B1 or touch for 1.5 s** to leave the game and return to the eyes.
-- **B2 tap** pauses/resumes; **B2 hold** starts a new run.
+- **B2 tap** pauses/resumes; **B2 double-tap or hold** starts a new run.
 - Best score is stored in flash and shown on the game-over screen.
 
 > The game is deliberately the last page, so leaving it wraps back to the eyes.
@@ -788,7 +788,7 @@ Open the web studio and press **Find my device**. It beeps twice, shows a surpri
 
 ### 8. Play a round
 
-Go to the last page, **GAME**. Tap B1 to flap through the pipes. Your best score is kept across reboots. Hold B1 for 1.5 s to leave.
+Go to the last page, **GAME**. Tap B1 to jump the cacti in the dinosaur runner — it starts slow and speeds up as your score climbs. Your best score is kept across reboots. Hold B1 for 1.5 s to leave.
 
 ### 9. B1-only tour (B2 not needed)
 
@@ -924,7 +924,7 @@ hold 10 s → forget Wi-Fi
 | Output | Active buzzer on GPIO3 (active-low by default) |
 | Power | 5 V micro-USB; 3.3 V logic (the reference case is USB only) |
 | Enclosure | ESP32_Desk_Case_C3, 57.3 × 51.3 × 42.1 mm, PLA/PETG, 4 × M3 × 12 mm screws |
-| Firmware | v4.9, ~1.42 MB flash (72 %), ~52 KB RAM (16 %) |
+| Firmware | v4.10, ~1.43 MB flash (72 %), ~52 KB RAM (16 %) |
 | Board | ESP32-C3 CORE, 21 × 51 mm, 2 × 16 castellated header |
 | Pages | 14 |
 | Expressions | 24, plus weather-driven faces and optional auto rotation (0–120 s) |
